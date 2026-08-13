@@ -1,0 +1,13 @@
+{
+  "n_points": 104416,
+  "fitness": 1.0,
+  "icp_rmse_mm": 0.481977543350889,
+  "noise_mean_mm": 0.46138485840764193,
+  "noise_std_mm": 0.13937849449150327,
+  "noise_rms_mm": 0.4819775433508886,
+  "noise_max_mm": 2.567010624351547,
+  "noise_p90_mm": 0.6242181422413142,
+  "density_mean_pmm2": 0.4311894808952613,
+  "density_std_pmm2": 0.054515729326348225,
+  "outlier_ratio": 0.0
+}

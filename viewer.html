@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>角钢点云查看器</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  #canvas { position: absolute; inset: 0; display: block; }
+  #panel {
+    position: absolute; top: 12px; left: 12px; width: 300px;
+    background: rgba(24, 26, 30, 0.92); color: #e8e8e8;
+    border-radius: 10px; padding: 14px; font-size: 13px; line-height: 1.6;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4); backdrop-filter: blur(6px);
+    max-height: calc(100vh - 24px); overflow-y: auto;
+  }
+  #panel h2 { margin: 0 0 8px; font-size: 15px; color: #fff; }
+  .section { border-top: 1px solid #3a3d44; margin-top: 10px; padding-top: 10px; }
+  .section label { display: block; color: #b8bcc4; margin-top: 6px; }
+  .row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  input[type=number] { width: 64px; background: #1e2024; border: 1px solid #3a3d44; color: #e8e8e8; border-radius: 4px; padding: 3px 6px; }
+  input[type=range] { flex: 1; }
+  button { background: #2c6fbb; color: #fff; border: none; border-radius: 5px; padding: 6px 10px; cursor: pointer; font-size: 13px; }
+  button.secondary { background: #44474f; }
+  button:hover { filter: brightness(1.15); }
+  .legend { display: flex; gap: 16px; margin-top: 8px; }
+  .legend .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  #info { color: #9aa0a8; font-size: 12px; margin-top: 8px; white-space: pre-line; }
+  .check { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: #d0d4da; }
+</style>
+</head>
+<body>
+<div id="canvas"></div>
+<div id="panel">
+  <h2>角钢点云查看器</h2>
+
+  <div class="section">
+    <label>实测点云 (LAS/LAZ 未压缩)</label>
+    <input type="file" id="fileInput" accept=".las,.laz" style="margin-top:6px;color:#ccc">
+    <div class="check"><input type="checkbox" id="showMeasured" checked><span>显示实测点云</span></div>
+  </div>
+
+  <div class="section">
+    <label>理论角钢模型 (mm，scale 转 las 单位)</label>
+    <div class="row">腿宽 <input type="number" id="legWidth" value="50" step="1"> mm</div>
+    <div class="row">腿厚 <input type="number" id="legThickness" value="5" step="0.5"> mm</div>
+    <div class="row">长度 <input type="number" id="length" value="2000" step="100"> mm</div>
+    <div class="row">scale <input type="number" id="scale" value="1000" step="100"> (1 las 单位=多少 mm)</div>
+    <div class="check"><input type="checkbox" id="showTheory" checked><span>显示理论点云</span></div>
+    <div class="row" style="margin-top:8px">
+      <button id="genBtn">生成理论模型</button>
+      <button id="alignBtn" class="secondary">理论→实测</button>
+      <button id="alignRevBtn" class="secondary">实测→理论</button>
+      <button id="resetBtn" class="secondary">复位</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <label>点大小 <span id="sizeLabel">2</span> px</label>
+    <input type="range" id="pointSize" min="1" max="8" step="1" value="2">
+  </div>
+
+  <div class="legend">
+    <span><span class="dot" style="background:#4C78A8"></span>实测</span>
+    <span><span class="dot" style="background:#F58518"></span>理论</span>
+  </div>
+
+  <div id="info">尚未加载点云</div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- 场景初始化 ----------
+const container = document.getElementById('canvas');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x14161a);
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.01, 10000);
+camera.position.set(6, 4, 8);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+const axes = new THREE.AxesHelper(1);
+scene.add(axes);
+
+const grid = new THREE.GridHelper(20, 20, 0x3a3d44, 0x24262b);
+scene.add(grid);
+
+let measuredCloud = null;   // THREE.Points
+let theoryCloud = null;     // THREE.Points
+let measuredBase = null;    // 实测点云原始坐标 Float32Array
+let theoryBase = null;      // 理论点云原始坐标 Float32Array
+const C_MEASURED = 0x4C78A8;
+const C_THEORY = 0xF58518;
+
+// ---------- LAS 解析 (通用：读前 12 字节 xyz，兼容所有 point format) ----------
+function parseLas(buffer) {
+  const dv = new DataView(buffer);
+  if (dv.getUint8(0) !== 0x4C || dv.getUint8(1) !== 0x41 ||
+      dv.getUint8(2) !== 0x53 || dv.getUint8(3) !== 0x46) {
+    throw new Error('不是有效的 LAS 文件 (缺少 LASF 签名)');
+  }
+  const offsetToPoints = dv.getUint32(96, true);
+  const recordLength = dv.getUint16(105, true);
+  let n = dv.getUint32(107, true); // legacy number of points
+  if (n === 0) {
+    n = Math.floor((buffer.byteLength - offsetToPoints) / recordLength);
+  }
+  const scaleX = dv.getFloat64(131, true);
+  const scaleY = dv.getFloat64(139, true);
+  const scaleZ = dv.getFloat64(147, true);
+  const offX = dv.getFloat64(155, true);
+  const offY = dv.getFloat64(163, true);
+  const offZ = dv.getFloat64(171, true);
+
+  const positions = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const o = offsetToPoints + i * recordLength;
+    positions[i * 3]     = dv.getInt32(o, true)     * scaleX + offX;
+    positions[i * 3 + 1] = dv.getInt32(o + 4, true) * scaleY + offY;
+    positions[i * 3 + 2] = dv.getInt32(o + 8, true) * scaleZ + offZ;
+  }
+  return positions;
+}
+
+// ---------- 理论角钢点云生成 (JS 版 model.py) ----------
+function linspace(a, b, sp) {
+  const n = Math.max(Math.floor((b - a) / sp), 1) + 1;
+  const arr = new Float64Array(n);
+  for (let i = 0; i < n; i++) arr[i] = a + (b - a) * i / (n - 1);
+  return arr;
+}
+
+function generateAngle(legWidth, legThickness, length, scale, spacing) {
+  const b = legWidth / scale;
+  const t = legThickness / scale;
+  const L = length / scale;
+  const sp = spacing / scale;
+  const pts = [];
+  function addFace(uu, vv, fn) {
+    for (let i = 0; i < uu.length; i++)
+      for (let j = 0; j < vv.length; j++) {
+        const [x, y, z] = fn(uu[i], vv[j]);
+        pts.push(x, y, z);
+      }
+  }
+  const xs = linspace(0, L, sp);
+  addFace(xs, linspace(0, b, sp), (u, v) => [u, v, 0]);        // 底面
+  addFace(xs, linspace(0, b, sp), (u, v) => [u, 0, v]);        // 左面
+  addFace(xs, linspace(0, t, sp), (u, v) => [u, v, b]);        // 腿2端面
+  addFace(xs, linspace(t, b, sp), (u, v) => [u, t, v]);        // 腿2内面
+  addFace(xs, linspace(t, b, sp), (u, v) => [u, v, t]);        // 腿1内面
+  addFace(xs, linspace(0, t, sp), (u, v) => [u, b, v]);        // 腿1端面
+  for (const x0 of [0, L]) {
+    addFace(linspace(0, b, sp), linspace(0, t, sp), (u, v) => [x0, u, v]);
+    addFace(linspace(0, t, sp), linspace(0, b, sp), (u, v) => [x0, u, v]);
+  }
+  return new Float32Array(pts);
+}
+
+// ---------- 点云对象 ----------
+function makeCloud(positions, color) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const mat = new THREE.PointsMaterial({
+    color, size: Number(document.getElementById('pointSize').value),
+    sizeAttenuation: false,
+  });
+  return new THREE.Points(geo, mat);
+}
+
+function removeCloud(cloud) {
+  if (cloud) {
+    scene.remove(cloud);
+    cloud.geometry.dispose();
+    cloud.material.dispose();
+  }
+}
+
+function setTheoryCloud(positions) {
+  removeCloud(theoryCloud);
+  theoryCloud = makeCloud(positions, C_THEORY);
+  theoryCloud.visible = document.getElementById('showTheory').checked;
+  scene.add(theoryCloud);
+  theoryBase = positions;
+  updateInfo();
+  fitCamera();
+}
+
+// ---------- 粗对齐：质心 + PCA 主轴对齐 ----------
+function centroid(positions) {
+  const c = [0, 0, 0];
+  for (let i = 0; i < positions.length; i += 3) {
+    c[0] += positions[i]; c[1] += positions[i + 1]; c[2] += positions[i + 2];
+  }
+  const n = positions.length / 3;
+  return [c[0] / n, c[1] / n, c[2] / n];
+}
+
+function dominantAxis(positions) {
+  // 幂迭代求最大特征值对应特征向量 (主轴)
+  const c = centroid(positions);
+  let cov = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  for (let i = 0; i < positions.length; i += 3) {
+    const x = positions[i] - c[0], y = positions[i + 1] - c[1], z = positions[i + 2] - c[2];
+    cov[0][0] += x * x; cov[0][1] += x * y; cov[0][2] += x * z;
+    cov[1][1] += y * y; cov[1][2] += y * z; cov[2][2] += z * z;
+  }
+  cov[1][0] = cov[0][1]; cov[2][0] = cov[0][2]; cov[2][1] = cov[1][2];
+  let v = [1, 0.3, 0.2];
+  for (let it = 0; it < 60; it++) {
+    const nv = [
+      cov[0][0] * v[0] + cov[0][1] * v[1] + cov[0][2] * v[2],
+      cov[1][0] * v[0] + cov[1][1] * v[1] + cov[1][2] * v[2],
+      cov[2][0] * v[0] + cov[2][1] * v[1] + cov[2][2] * v[2],
+    ];
+    const len = Math.hypot(nv[0], nv[1], nv[2]) || 1;
+    v = [nv[0] / len, nv[1] / len, nv[2] / len];
+  }
+  return v;
+}
+
+// 把 x 轴旋转到 v 方向的旋转矩阵 (Rodrigues)
+function rotationAlignXTo(v) {
+  const x = [1, 0, 0];
+  const cross = [0, v[2], -v[1]];   // x × v
+  const clen = Math.hypot(cross[0], cross[1], cross[2]);
+  const dot = v[0];
+  if (clen < 1e-9) {
+    return dot > 0 ? [1, 0, 0, 0, 1, 0, 0, 0, 1] : [1, 0, 0, 0, -1, 0, 0, 0, -1];
+  }
+  const u = [cross[0] / clen, cross[1] / clen, cross[2] / clen];
+  const c = Math.cos(Math.acos(Math.max(-1, Math.min(1, dot))));
+  const s = Math.sin(Math.acos(Math.max(-1, Math.min(1, dot))));
+  const [ux, uy, uz] = u;
+  const omc = 1 - c;
+  return [
+    c + ux * ux * omc,     ux * uy * omc - uz * s, ux * uz * omc + uy * s,
+    uy * ux * omc + uz * s, c + uy * uy * omc,     uy * uz * omc - ux * s,
+    uz * ux * omc - uy * s, uz * uy * omc + ux * s, c + uz * uz * omc,
+  ];
+}
+
+// ---------- 精细对齐辅助：矩阵 / 下采样 / KDTree / 角度搜索 ----------
+function rotationX(thetaDeg) {
+  const a = thetaDeg * Math.PI / 180;
+  const c = Math.cos(a), s = Math.sin(a);
+  return [1, 0, 0, 0, c, -s, 0, s, c];
+}
+function matVec(R, v) {
+  return [
+    R[0] * v[0] + R[1] * v[1] + R[2] * v[2],
+    R[3] * v[0] + R[4] * v[1] + R[5] * v[2],
+    R[6] * v[0] + R[7] * v[1] + R[8] * v[2],
+  ];
+}
+function matMul(A, B) {
+  const C = new Array(9);
+  for (let r = 0; r < 3; r++)
+    for (let c = 0; c < 3; c++)
+      C[r * 3 + c] = A[r * 3] * B[c] + A[r * 3 + 1] * B[3 + c] + A[r * 3 + 2] * B[6 + c];
+  return C;
+}
+function transpose3(R) { return [R[0], R[3], R[6], R[1], R[4], R[7], R[2], R[5], R[8]]; }
+
+function downsample(positions, target) {
+  const n = positions.length / 3;
+  const step = Math.max(1, Math.floor(n / target));
+  const out = new Float32Array(Math.ceil(n / step) * 3);
+  let j = 0;
+  for (let i = 0; i < n; i += step) {
+    out[j * 3] = positions[i * 3];
+    out[j * 3 + 1] = positions[i * 3 + 1];
+    out[j * 3 + 2] = positions[i * 3 + 2];
+    j++;
+  }
+  return out.subarray(0, j * 3);
+}
+
+class KDTree {
+  constructor(points) {
+    this.p = points;
+    this.ids = Array.from({ length: points.length / 3 }, (_, i) => i);
+    this.root = this._build(this.ids, 0);
+  }
+  _build(ids, depth) {
+    if (!ids.length) return null;
+    const axis = depth % 3;
+    ids.sort((a, b) => this.p[a * 3 + axis] - this.p[b * 3 + axis]);
+    const mid = ids.length >> 1;
+    return {
+      id: ids[mid],
+      left: this._build(ids.slice(0, mid), depth + 1),
+      right: this._build(ids.slice(mid + 1), depth + 1),
+    };
+  }
+  nearest(pt) {
+    let best = { dist: Infinity, id: -1 };
+    const p = this.p;
+    const search = (node, depth) => {
+      if (!node) return;
+      const axis = depth % 3;
+      const idx = node.id;
+      const dx = pt[0] - p[idx * 3], dy = pt[1] - p[idx * 3 + 1], dz = pt[2] - p[idx * 3 + 2];
+      const d = dx * dx + dy * dy + dz * dz;
+      if (d < best.dist) { best.dist = d; best.id = idx; }
+      const diff = pt[axis] - p[idx * 3 + axis];
+      const near = diff < 0 ? node.left : node.right;
+      const far = diff < 0 ? node.right : node.left;
+      search(near, depth + 1);
+      if (diff * diff < best.dist) search(far, depth + 1);
+    };
+    search(this.root, 0);
+    return best;
+  }
+}
+
+function searchRotation(tStd, mStd) {
+  const ts = downsample(tStd, 3000);
+  const ms = downsample(mStd, 8000);
+  const tree = new KDTree(ms);
+  const evaluate = (theta) => {
+    const R = rotationX(theta);
+    let sum = 0, cnt = 0;
+    for (let i = 0; i < ts.length; i += 3) {
+      const p = matVec(R, [ts[i], ts[i + 1], ts[i + 2]]);
+      sum += Math.sqrt(tree.nearest(p).dist);
+      cnt++;
+    }
+    return sum / cnt;
+  };
+  // 粗搜 5 度 -> 精搜 ±5 度内 1 度
+  let bestT = 0, bestC = Infinity;
+  for (let t = 0; t < 360; t += 5) {
+    const c = evaluate(t);
+    if (c < bestC) { bestC = c; bestT = t; }
+  }
+  for (let t = bestT - 5; t <= bestT + 5; t += 1) {
+    const c = evaluate(t);
+    if (c < bestC) { bestC = c; bestT = t; }
+  }
+  return bestT;
+}
+
+function computeAlignment() {
+  if (!theoryBase || !measuredBase) return null;
+  const cm = centroid(measuredBase);
+  const ct = centroid(theoryBase);
+  const vm = dominantAxis(measuredBase);
+  const vt = dominantAxis(theoryBase);
+
+  // 主轴对齐到 x 的旋转矩阵（Rm^T 把实测主轴 -> x）
+  const Rm = rotationAlignXTo(vm);
+  const Rt = rotationAlignXTo(vt);
+
+  // 标准化到主轴坐标系（主轴沿 x，质心在原点）
+  const tStd = new Float32Array(theoryBase.length);
+  for (let i = 0; i < theoryBase.length; i += 3) {
+    const q = matVec(transpose3(Rt), [theoryBase[i] - ct[0], theoryBase[i + 1] - ct[1], theoryBase[i + 2] - ct[2]]);
+    tStd[i] = q[0]; tStd[i + 1] = q[1]; tStd[i + 2] = q[2];
+  }
+  const mStd = new Float32Array(measuredBase.length);
+  for (let i = 0; i < measuredBase.length; i += 3) {
+    const q = matVec(transpose3(Rm), [measuredBase[i] - cm[0], measuredBase[i + 1] - cm[1], measuredBase[i + 2] - cm[2]]);
+    mStd[i] = q[0]; mStd[i + 1] = q[1]; mStd[i + 2] = q[2];
+  }
+
+  // 绕主轴角度搜索，对齐 L 截面朝向
+  const theta = searchRotation(tStd, mStd);
+  const Rx = rotationX(theta);
+
+  // 理论 -> 实测坐标系的旋转：t_final = R @ (p - ct) + cm
+  const R = matMul(matMul(Rm, Rx), transpose3(Rt));
+  return { R, cm, ct };
+}
+
+function alignTheoryToMeasured() {
+  const a = computeAlignment();
+  if (!a) return;
+  const out = new Float32Array(theoryBase.length);
+  for (let i = 0; i < theoryBase.length; i += 3) {
+    const q = matVec(a.R, [theoryBase[i] - a.ct[0], theoryBase[i + 1] - a.ct[1], theoryBase[i + 2] - a.ct[2]]);
+    out[i] = q[0] + a.cm[0]; out[i + 1] = q[1] + a.cm[1]; out[i + 2] = q[2] + a.cm[2];
+  }
+  theoryCloud.geometry.attributes.position.array.set(out);
+  theoryCloud.geometry.attributes.position.needsUpdate = true;
+}
+
+function alignMeasuredToTheory() {
+  const a = computeAlignment();
+  if (!a) return;
+  const Rt = transpose3(a.R); // 实测 -> 理论坐标系的旋转
+  const out = new Float32Array(measuredBase.length);
+  for (let i = 0; i < measuredBase.length; i += 3) {
+    const q = matVec(Rt, [measuredBase[i] - a.cm[0], measuredBase[i + 1] - a.cm[1], measuredBase[i + 2] - a.cm[2]]);
+    out[i] = q[0] + a.ct[0]; out[i + 1] = q[1] + a.ct[1]; out[i + 2] = q[2] + a.ct[2];
+  }
+  measuredCloud.geometry.attributes.position.array.set(out);
+  measuredCloud.geometry.attributes.position.needsUpdate = true;
+}
+
+function resetAll() {
+  if (theoryBase) {
+    theoryCloud.geometry.attributes.position.array.set(theoryBase);
+    theoryCloud.geometry.attributes.position.needsUpdate = true;
+  }
+  if (measuredBase) {
+    measuredCloud.geometry.attributes.position.array.set(measuredBase);
+    measuredCloud.geometry.attributes.position.needsUpdate = true;
+  }
+}
+
+// ---------- 相机适配 ----------
+function fitCamera() {
+  let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  function expand(pos) {
+    for (let i = 0; i < pos.length; i += 3) {
+      for (let k = 0; k < 3; k++) {
+        lo[k] = Math.min(lo[k], pos[i + k]);
+        hi[k] = Math.max(hi[k], pos[i + k]);
+      }
+    }
+  }
+  if (measuredCloud) expand(measuredCloud.geometry.attributes.position.array);
+  if (theoryCloud) expand(theoryCloud.geometry.attributes.position.array);
+  const center = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
+  const size = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], 1);
+  controls.target.set(center[0], center[1], center[2]);
+  const d = size * 1.5;
+  camera.position.set(center[0] + d, center[1] + d * 0.7, center[2] + d);
+  camera.near = size / 1000; camera.far = size * 100;
+  camera.updateProjectionMatrix();
+  axes.scale.setScalar(size / 3);
+  controls.update();
+}
+
+// ---------- 信息显示 ----------
+function updateInfo() {
+  let s = '';
+  if (measuredCloud) {
+    const n = measuredCloud.geometry.attributes.position.count;
+    s += `实测点云: ${n.toLocaleString()} 点\n`;
+  }
+  if (theoryCloud) {
+    const n = theoryCloud.geometry.attributes.position.count;
+    s += `理论点云: ${n.toLocaleString()} 点\n`;
+  }
+  s += `\n左键旋转 · 滚轮缩放 · 右键平移`;
+  document.getElementById('info').textContent = s || '尚未加载点云';
+}
+
+// ---------- 事件绑定 ----------
+document.getElementById('fileInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const positions = parseLas(reader.result);
+      removeCloud(measuredCloud);
+      measuredBase = positions;
+      measuredCloud = makeCloud(positions, C_MEASURED);
+      measuredCloud.visible = document.getElementById('showMeasured').checked;
+      scene.add(measuredCloud);
+      updateInfo();
+      fitCamera();
+    } catch (err) {
+      alert('解析失败: ' + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+});
+
+document.getElementById('genBtn').addEventListener('click', () => {
+  const lw = Number(document.getElementById('legWidth').value);
+  const lt = Number(document.getElementById('legThickness').value);
+  const ln = Number(document.getElementById('length').value);
+  const sc = Number(document.getElementById('scale').value);
+  const pos = generateAngle(lw, lt, ln, sc, 2);
+  setTheoryCloud(pos);
+});
+
+document.getElementById('alignBtn').addEventListener('click', alignTheoryToMeasured);
+document.getElementById('alignRevBtn').addEventListener('click', alignMeasuredToTheory);
+document.getElementById('resetBtn').addEventListener('click', resetAll);
+
+document.getElementById('showMeasured').addEventListener('change', (e) => {
+  if (measuredCloud) measuredCloud.visible = e.target.checked;
+});
+document.getElementById('showTheory').addEventListener('change', (e) => {
+  if (theoryCloud) theoryCloud.visible = e.target.checked;
+});
+
+document.getElementById('pointSize').addEventListener('input', (e) => {
+  const s = Number(e.target.value);
+  document.getElementById('sizeLabel').textContent = s;
+  if (measuredCloud) measuredCloud.material.size = s;
+  if (theoryCloud) theoryCloud.material.size = s;
+});
+
+// ---------- 渲染循环 ----------
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// 初始生成理论模型
+document.getElementById('genBtn').click();
+</script>
+</body>
+</html>
