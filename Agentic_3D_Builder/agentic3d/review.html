@@ -1,0 +1,132 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>3D · 模型复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101d26;color:#dbe8ef;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1450px;width:94%;margin:auto}header,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{margin:22px 0;justify-content:space-between}h1,h2,p{margin:0}h1{font-size:23px}small,p,dt{color:#a6bbc8}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,27%);gap:16px}article,aside{min-width:0;border:1px solid #365061;background:#142532;border-radius:12px;overflow:hidden}
+article{position:relative}aside{padding:19px;overflow-wrap:anywhere}canvas{width:100%;height:78vh;min-height:490px;display:block;touch-action:none;cursor:grab;background:radial-gradient(ellipse,#324a5d,#11202d)}
+article span{position:absolute;bottom:16px;left:15px;font-size:13px;pointer-events:none;background:#0e1b24bb;border-radius:5px;padding:5px 9px}
+button,select{min-width:0;max-width:100%;padding:7px 12px;border:1px solid #49636f;border-radius:6px;background:#192e3c;color:#edf8ff;font:inherit;cursor:pointer}
+button:hover,button.on{border-color:#6fead5;color:#6fead5}button:disabled{opacity:.45}select{width:100%;margin-bottom:15px}dd{margin:0 0 11px}dt{font-size:12px}b,h2{color:#79e5ce}p{margin-top:9px}#msg{color:#f7bd83}
+@media(max-width:760px){section{display:block}aside{margin:13px 0}canvas{height:55vh;min-height:345px}button{font-size:13px}}
+</style>
+<main><header><div><small>AGENTIC 3D BUILDER　 /　 本地复核</small><h1 id="title"></h1></div>
+<nav><button id="reset">全景</button><button id="isolate" disabled>只看挂装</button><button id="side" disabled>下倾侧视</button><button id="turn">转至背面</button></nav>
+</header><section><article><canvas id="model" aria-label="三维复核，拖动旋转，滚轮缩放"></canvas><span>拖动旋转 · 滚轮缩放 · 单击选取</span></article>
+<aside><select id="items" aria-label="选择构件"></select><h2 id="name"></h2><dl id="info"></dl><p id="msg">载入三维数据…</p></aside></section>
+<p id="datum"></p><p>青色标识所选构件，金色标识支承和夹具。下倾侧视采用正交投影。角度来自设备外法线，外业精度另行核实。</p></main>
+<script type="application/json" id="data">__DATA__</script>
+<script type="application/octet-stream" id="payload">__PAYLOAD__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),scene=JSON.parse($('data').textContent),objects=scene.objects;
+const byId=new Map(objects.map((r,i)=>[r.id,i+1])),canvas=$('model'),select=$('items');
+$('title').textContent=scene.title;
+$('datum').textContent='基准 · '+scene.datum;
+select.add(new Option('全部构件 · '+objects.length,0));
+let lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x);
+for (const [i,r] of objects.entries()){
+ select.add(new Option(r.id+' · '+r.kind,i+1));
+ lo=lo.map((x,k)=>Math.min(x,r.bounds[0][k]));
+ hi=hi.map((x,k)=>Math.max(x,r.bounds[1][k]));
+}
+const mid=(a,b)=>a.map((x,i)=>(x+b[i])/2),diag=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
+const L=diag(hi,lo),fmt=x=>x==null?'待核实':x.toFixed(2)+'°';
+let yaw,pitch,span,center,key=0,only=false,gl,drawGL,request=0;
+function draw(){if(drawGL&&!request)request=requestAnimationFrame(()=>{request=0;drawGL(false)})}
+function refresh(){
+ select.value=String(key);
+ const r=objects[key-1],info=$('info');info.replaceChildren();
+ $('name').textContent=r?r.kind:'全站总览';
+ $('isolate').disabled=!r;$('isolate').classList.toggle('on',only);
+ $('side').disabled=!r||r.role!=='antenna';
+ function row(label,value){
+  const dt=document.createElement('dt'),dd=document.createElement('dd');
+  dt.textContent=label;dd.textContent=value;info.append(dt,dd)
+ }
+ if(!r){row('构件数量',objects.length);row('模型外包跨度 XYZ · m',hi.map((x,i)=>(x-lo[i]).toFixed(2)).join(' × '));
+  row('设备数量',objects.filter(x=>x.role).length);row('查看方法','点选三维构件或从列表选择编号。选择天线后可以从侧面核查机械下倾。');
+ }else{
+  row('编号 / 支承',r.id+' / '+r.support);
+  row('中心高度',r.center[2].toFixed(3)+' m');
+  if(r.role==='antenna'){row('估计方位 / 扇区',fmt(r.azimuth_true_deg)+' / '+(r.sector||'待核实'));row('机械下倾',fmt(r.mechanical_down_deg))}
+  if(r.other_end)row('另一端',r.other_end==='unresolved'?'未知':r.other_end);
+  row('证据',r.evidence);row('示意构造',r.assumed?'包含估计值':'按外形建模');if(r.note)row('说明',r.note)
+ }
+ draw()
+}
+function focus(k){
+ key=k;only=false;const r=objects[key-1];
+ center=r?mid(...r.bounds):mid(lo,hi);
+ const aspect=Math.max(.15,canvas.clientWidth/canvas.clientHeight);
+ span=(r?Math.max(diag(...r.bounds)*1.75,L*.08):L*1.1)/Math.min(1,aspect);
+ pitch=.21;yaw=r&&r.n?Math.atan2(r.n[0],r.n[1])+.61:2.97;
+ refresh()
+}
+select.onchange=()=>focus(+select.value);
+$('reset').onclick=()=>focus(0);
+$('isolate').onclick=()=>{only=!only;refresh()};
+$('turn').onclick=()=>{yaw+=Math.PI;draw()};
+$('side').onclick=()=>{
+ const r=objects[key-1];if(!r?.n)return;
+ focus(key);only=true;pitch=0;yaw=Math.atan2(r.n[0],r.n[1])+Math.PI/2;refresh()
+};
+async function start(){
+ gl=canvas.getContext('webgl2',{alpha:true,antialias:true});
+ if(!gl||!window.DecompressionStream)throw Error('请使用支持 WebGL 2 的新版浏览器。');
+ const bytes=Uint8Array.from(atob($('payload').textContent),x=>x.charCodeAt(0));
+ const raw=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ if(raw.byteLength%60)throw Error('模型数据不完整');
+ const program=gl.createProgram();
+ function shader(type,src){
+  const s=gl.createShader(type);gl.shaderSource(s,'#version 300 es\nprecision highp float;\n'+src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(program,s)
+ }
+ shader(gl.VERTEX_SHADER,
+ 'layout(location=0) in vec3 point;layout(location=1) in vec3 color;layout(location=2) in float id;'+
+ 'uniform vec3 pivot,right,up,eye,chosen;uniform float isolate;uniform vec2 scales;out vec3 rgb;flat out float tag;'+
+ 'void main(){vec3 d=point-pivot;tag=id;bool target=id==chosen.x;bool support=id==chosen.y||id==chosen.z;'+
+ 'rgb=target?mix(color,vec3(.15,.95,.83),.7):support?mix(color,vec3(1.,.68,.32),.65):color;'+
+ 'gl_Position= isolate>0.&&!target&&!support ? vec4(2.,2.,2.,1.) : vec4(dot(d,right)*scales.x,dot(d,up)*scales.y,-dot(d,eye),1.);}');
+ shader(gl.FRAGMENT_SHADER,
+ 'in vec3 rgb;flat in float tag;uniform float picking;out vec4 outColor;void main(){'+
+ 'outColor=picking>0.?vec4(mod(tag,256.)/255.,floor(tag/256.)/255.,0.,1.):vec4(rgb,1.);}');
+ gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.disable(gl.DITHER);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,raw,gl.STATIC_DRAW);
+ [[3,gl.FLOAT,false,0],[3,gl.UNSIGNED_BYTE,true,12],[1,gl.UNSIGNED_SHORT,false,16]].forEach(([n,t,r,p],i)=>{
+  gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,t,r,20,p)
+ });
+ const u=Object.fromEntries('pivot right up eye chosen isolate scales picking'.split(' ').map(k=>[k,gl.getUniformLocation(program,k)]));
+ drawGL=pick=>{
+  const dpi=Math.min(devicePixelRatio,2),w=Math.max(1,Math.round(canvas.clientWidth*dpi)),h=Math.max(1,Math.round(canvas.clientHeight*dpi));
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const s=Math.sin(yaw),c=Math.cos(yaw),v=Math.sin(pitch),z=Math.cos(pitch),r=objects[key-1];
+  gl.uniform3fv(u.pivot,center);gl.uniform3f(u.right,-c,s,0);gl.uniform3f(u.up,-s*v,-c*v,z);
+  gl.uniform3f(u.eye,s*z/L,c*z/L,v/L);gl.uniform2f(u.scales,2*h/(w*span),2/span);
+  gl.uniform3f(u.chosen,key,byId.get(r?.support)||-1,byId.get(r?.attachment)||-1);
+  gl.uniform1f(u.isolate,+only);gl.uniform1f(u.picking,+pick);
+  gl.drawArrays(gl.TRIANGLES,0,raw.byteLength/20)
+ };
+ const drag={};
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);Object.assign(drag,{x:e.clientX,y:e.clientY,moved:0,id:e.pointerId})};
+ canvas.onpointermove=e=>{
+  if(drag.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x+=dx;drag.y+=dy;drag.moved+=Math.abs(dx)+Math.abs(dy);
+  yaw+=dx*.006;pitch=Math.max(-1.54,Math.min(1.54,pitch+dy*.006));draw()
+ };
+ canvas.onpointerup=e=>{
+  if(drag.id!==e.pointerId)return;drag.id=null;if(drag.moved>4)return;
+  drawGL(true);
+  const bb=canvas.getBoundingClientRect(),px=new Uint8Array(4);
+  gl.readPixels(Math.floor((e.clientX-bb.left)*canvas.width/bb.width),canvas.height-1-Math.floor((e.clientY-bb.top)*canvas.height/bb.height),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
+  const n=px[0]+256*px[1];if(n<=objects.length){key=n;only=false;refresh()}drawGL(false)
+ };
+ canvas.onpointercancel=()=>{drag.id=null};
+ canvas.addEventListener('wheel',e=>{e.preventDefault();span=Math.max(L*.004,Math.min(L*6,span*Math.exp(e.deltaY*.0015)));draw()},{passive:false});
+ new ResizeObserver(draw).observe(canvas);$('msg').textContent='';draw();
+}
+focus(0);start().catch(e=>{$('msg').textContent=e.message});
+</script></html>

@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-3d-builder"
+version = "0.1.0"
+description = "Survey evidence, reviewed scene geometry and audited tower BIM exports"
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = [
+  "numpy>=1.24,<2",
+  "scipy>=1.10,<1.16",
+  "Pillow>=9.4"
+]
+
+[project.optional-dependencies]
+vision = ["opencv-python-headless>=4.8,<4.12"]
+bim = ["bpy==4.3.0", "ifcopenshell>=0.8.0,<0.10"]
+test = ["pytest>=7.4"]
+[project.scripts]
+agentic3d = "agentic3d.cli:main"
+
+[tool.setuptools.package-data]
+agentic3d = ["*.html", "*.js"]
+
+[tool.setuptools.packages.find]
+include = ["agentic3d*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["bim: optional Blender and IFC integration tests"]
