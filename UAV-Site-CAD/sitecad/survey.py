@@ -49,6 +49,8 @@ def read_marks(path, cams):
             "boundary",
             "leg",
             "cabinet",
+            "slab",
+            "tray",
             "panel-bl",
             "panel-br",
             "panel-tl",
@@ -57,7 +59,7 @@ def read_marks(path, cams):
             "unknown",
         ):
             raise SurveyError(f"Unknown type for {name}")
-        if mark["kind"].startswith("panel-") or mark["kind"] == "cabinet":
+        if mark["kind"].startswith("panel-") or mark["kind"] in ("cabinet", "slab", "tray"):
             identifier(mark["group"])
     return obj
 
@@ -102,13 +104,23 @@ def append_marks(site, points, origin):
                     measurement=m["quality"],
                 )
             )
-    cabinets = defaultdict(list)
-    for mark in points["cabinet"]:
-        cabinets[mark["group"]].append(rel(mark)[:2].tolist())
-    for key, corners in cabinets.items():
-        if len(corners) < 3:
-            raise SurveyError(f"Mark 3+ corners of cabinet {key}")
-        site["footprints"].append(dict(id=key, kind="cabinet", outline=corners))
+    for kind in ("cabinet", "slab", "tray"):
+        groups = defaultdict(list)
+        for m in points[kind]:
+            groups[m["group"]].append(m)
+        for key, rows in groups.items():
+            corners = [rel(m)[:2].tolist() for m in rows]
+            if kind == "tray" and len(corners) != 4:
+                raise SurveyError(f"Mark four outside corners per straight tray segment: {key}")
+            if len(corners) < (3 if kind == "cabinet" else 4):
+                raise SurveyError(f"Too few marked corners for {kind} {key}")
+            obj = dict(id=key, outline=corners, status="marked", evidence=[m["id"] for m in rows])
+            if kind == "tray":
+                v = np.array(corners)
+                axis = unit(v[1] - v[0] + v[2] - v[3])
+                site.setdefault("trays", []).append(dict(obj, axis=axis.tolist(), source="marked-outline"))
+            else:
+                site["footprints"].append(dict(obj, kind=kind))
     panels = defaultdict(dict)
     for part in ["bl", "br", "tl"]:
         for m in points["panel-" + part]:
@@ -291,7 +303,8 @@ def survey_site(work: Path, name, marks_path=None, pairs=80, auto_panels=True, g
             if candidate["id"] in exclude:
                 continue
             if any(
-                np.linalg.norm(np.mean(a["outline"], axis=0) - candidate["center"]) < 0.55
+                a["kind"] == "cabinet"
+                and np.linalg.norm(np.mean(a["outline"], axis=0) - candidate["center"]) < 0.55
                 for a in site["footprints"]
             ):
                 continue

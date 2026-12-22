@@ -134,10 +134,15 @@ def bar(s, x, y):
 
 
 def site_plan(site, out):
+    from .plan_notes import Clearance, dimension_tables, draw_measurements
+    from .site_dimensions import plan_measurements
+
+    metrics = plan_measurements(site)
+    detail = bool(metrics["slabs"] or metrics["trays"] or metrics["bases"])
+    slab_tags = {item["id"]: item["tag"] for item in metrics["slabs"]}
     boundary = F(site["boundary"])
     legs = site["legs"] or site.get("marked_feet", [])
     feet = [F(a["foot"] if "foot" in a else a["points"][0][:2]) for a in legs]
-    [p for p in site["footprints"] if p["kind"] not in ("base", "slab")]
     coords = [P(0, 0), *boundary, *feet]
     if not len(boundary):
         coords.extend(site.get("ground_points", []))
@@ -145,6 +150,8 @@ def site_plan(site, out):
         coords.extend(a["outline"])
     for p in site["routes"] + site["gates"]:
         coords.extend(p)
+    for tray in site.get("trays", []):
+        coords.extend(tray["outline"])
     pts = F(coords)
     sc = scale_for(max(np.ptp(pts, axis=0) * 1000 / [285, 274]) if len(pts) > 1 else 50)
     center = P(192, 213)
@@ -153,9 +160,10 @@ def site_plan(site, out):
     def pr(p):
         return origin + F(p)[:2] * 1000 / sc
 
-    s = Sheet(
-        site, out, 1, "无线站点总平面图", "场地定位及地面设施   /   SITE PLAN", sc, origin, "Site_Layout"
+    caption = (
+        "基台、围栏定位与走线架尺寸   /   SITE PLAN" if detail else "场地定位及地面设施   /   SITE PLAN"
     )
+    s = Sheet(site, out, 1, "无线站点总平面图", caption, sc, origin, "Site_Layout")
     s.line((380, 39), (380, 388), "FRAME")
     s.text(20, 375, f"站区平面   /   1:{sc}", 4.77, "LABEL", "l", True)
     s.compass(351, 353, 1.12)
@@ -174,7 +182,7 @@ def site_plan(site, out):
                 continue
             s.line(a, b, "SITE")
             v = b - a
-            if length(v) > 21 and len(sheetpts) <= 10:
+            if not detail and length(v) > 21 and len(sheetpts) <= 10:
                 sign = 1 if np.dot(P(-v[1], v[0]), (a + b) * 0.5 - mean) > 0 else -1
                 s.align_dim(a, b, 13 * sign)
             s.rect(*(a - P(1.5, 1.5)), 3, 3, "SITE")
@@ -193,18 +201,23 @@ def site_plan(site, out):
             s.text(*((a + b) * 0.5 + q * 9), "出入口", 3.78, "INSET", "c", True)
     for p in site["routes"]:
         s.poly([pr(a) for a in p], "CABLE")
+    for item in site.get("trays", []):
+        s.poly([pr(a) for a in item["outline"]], "TRAY-EDGE", True)
     box_rows = []
+    cabinet_labels = []
     occupied = []
     for a in site["footprints"]:
         shape = F([pr(v) for v in a["outline"]])
         c = pr(a["center"]) if "center" in a else shape.mean(0)
         ground = a["kind"] in ("base", "slab")
-        mark = a["id"] if ground else f"G{len(box_rows) + 1:02d}" + estimate(a)
+        mark = slab_tags.get(a["id"], a["id"]) if ground else f"G{len(box_rows) + 1:02d}" + estimate(a)
         s.block(
             "SITE_" + a["id"],
             c,
             shape,
-            "PAD" if ground else ("CANDIDATE" if estimate(a) else "EQUIP"),
+            ("SLAB" if a["kind"] == "slab" else "PAD")
+            if ground
+            else ("CANDIDATE" if estimate(a) else "EQUIP"),
             {
                 "ASSET_ID": a["id"],
                 "MARK": mark,
@@ -215,6 +228,9 @@ def site_plan(site, out):
         if not ground:
             u, v = (c - origin) * sc / 1000
             box_rows.append([mark, a["id"], f"{u:.3f}", f"{v:.3f}"])
+            if detail:
+                cabinet_labels.append((c, shape, mark))
+                continue
             span = np.ptp(shape, axis=0)
             offsets = [(0, 0)] if min(span) > 11 else []
             offsets.extend(
@@ -238,7 +254,11 @@ def site_plan(site, out):
         s.circ(p, 1.9, "TOWER")
         for v in (P(2.9, 0), P(0, 2.9)):
             s.line(p - v, p + v, "TOWER")
-        for dist in (10, 14, 18, 22):
+        basis = [item["box"] for item in metrics["bases"] if length(item["box"].center - f) < 0.1]
+        start = max(
+            10.0, max((length(b.center - b.corner(1, 1)) * 1000 / sc + 4.4 for b in basis), default=0.0)
+        )
+        for dist in (start, start + 4, start + 8, start + 12):
             pos = p + dist * u if length(u) else p + P(8, 0)
             if all(length(pos - z) > 9 for z in occupied):
                 break
@@ -255,6 +275,17 @@ def site_plan(site, out):
                 a, b = b, a
             sign = 1 if ((a + b) / 2 - origin) @ P(a[1] - b[1], b[0] - a[0]) > 0 else -1
             s.align_dim(a, b, 15 * sign)
+    if detail:
+        s.plan_metrics = metrics
+        ink = Clearance(s)
+        for c, shape, mark in cabinet_labels:
+            label = ink.tag(c, shape, mark, occupied)
+            occupied.append(label)
+            s.text(*label, mark, 3.53, "INSET", "c", True)
+            ink.update()
+        draw_measurements(s, pr, metrics)
+        dimension_tables(s, metrics, box_rows, feet, legs)
+        return s.finish()
     x = 390
     s.subtitle(x, 375, "室外设备定位", 184, "中心坐标   /   m")
     rows = box_rows[:10] or [["—", "暂无已标识设备", "—", "—"]]
@@ -311,7 +342,7 @@ def site_plan(site, out):
         boundary_note if len(boundary) else "未提供已核围栏，图示范围不代表站界。",
         "视向 I、II 分别对应 SC-03 的两个立面。",
         "塔脚按表中顺序循环计算中心距。" if feet else "未能可靠分离塔脚，未标注中心距。",
-        "机房内部、地下设施与隐蔽线路须另行核对。",
+        "基台与走线架缺少外缘数据时，可在复核页补录角点。",
         "问号标记未分类的候选轮廓，外形与用途待核。"
         if len(box_rows) <= 10
         else "仅列出前 10 项，全部构件见 site.json。",

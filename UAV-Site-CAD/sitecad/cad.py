@@ -72,6 +72,11 @@ L = {
     "POST": (155, "456984", 0.29, "Supports and pipes"),
     "SITE": (7, "324B5C", 0.36, "Visible fence and building outline"),
     "PAD": (135, "77939D", 0.26, "Concrete base and slab outline"),
+    "SLAB": (134, "036E68", 0.44, "Equipment slab perimeter"),
+    "DIM-SLAB": (134, "00645D", 0.21, "Equipment slab outer dimensions in plan"),
+    "DIM-FENCE": (32, "A55216", 0.20, "Slab edge to fence post centreline"),
+    "DIM-TRAY": (144, "185793", 0.20, "Tray plan length and width over side channels"),
+    "TRAY-EDGE": (144, "215B90", 0.32, "Tray outside edges"),
     "CABLE": (153, "4E6F93", 0.22, "Outdoor cable tray"),
     "RADIO": (32, "B25819", 0.42, "Box candidate requiring nameplate"),
     "RF": (134, "00776F", 0.48, "Panel antenna geometry"),
@@ -144,6 +149,8 @@ class Sheet:
         self.m = d.modelspace()
         self.expected = {}
         for key, (idx, _colour, lw, desc) in L.items():
+            if no != 1 and key in {"SLAB", "TRAY-EDGE", "DIM-TRAY", "DIM-FENCE", "DIM-SLAB"}:
+                continue
             ly = d.layers.new(
                 key,
                 dxfattribs={
@@ -369,6 +376,36 @@ class Sheet:
         ]:
             s.text((a + b) / 2, 31.4, tag, 3.04, "NOTE", "c")
             s.text((a + b) / 2, 19.5, val, min(ht, (b - a - 5) / width(val, 1, True)), "LABEL", "c", True)
+
+    def projected_dim(self, a, b, axis, base, layer, prefix="", height=2.67):
+        """Use physical witness points even when they are not collinear with the dimension."""
+        u = unit(F(axis))
+        if u[0] < -1.0e-7 or (abs(u[0]) < 1.0e-7 and u[1] < 0):
+            u = -u
+        if (F(b) - a) @ u < 0:
+            a, b = b, a
+        dim = self.m.add_linear_dim(
+            base=self.world(base),
+            p1=self.world(a),
+            p2=self.world(b),
+            angle=math.degrees(math.atan2(u[1], u[0])),
+            dimstyle="SITE-MM",
+            override={
+                "dimtxt": height,
+                "dimtsz": 0.8,
+                "dimgap": 0.68,
+                "dimexo": 0.63,
+                "dimexe": 1.35,
+                "dimtix": 1,
+                "dimpost": prefix + "<>",
+            },
+            dxfattribs={"layer": layer},
+        )
+        dim.render()
+        measured = dim.dimension.get_measurement()
+        require(abs(measured - abs((F(b) - a) @ u) * self.sc) < 0.001, "site dimension")
+        self.dims.append(round(measured, 4))
+        return dim.dimension
 
     def align_dim(self, a, b, d, small=False, text_dx=0):
         a, b = F(a), F(b)

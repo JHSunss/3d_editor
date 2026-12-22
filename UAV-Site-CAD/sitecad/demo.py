@@ -28,9 +28,18 @@ def synthetic(name="DEMO-01"):
         box(f"BASE-{j + 1}", "base", leg[0], 0.6, 0.6)
         for a, b in zip(section, section[1:]):
             site["members"] += [[a[j], b[(j + 1) % 4]], [b[j], a[(j + 1) % 4]], [b[j], b[(j + 1) % 4]]]
+    box("SLAB-A", "slab", (-4.0, -0.4), 1.6, 5.7)
     for i in range(3):
         box(f"CB-{i + 1}", "cabinet", (-4.0, -2.4 + 2 * i), 0.80, 1.1)
-    site["routes"] = [[[-3.6, -0.4], [-2.0, -0.4], [-1.0, -0.9]]]
+    site["trays"] = [
+        dict(
+            id="TRAY-A",
+            outline=[[-3.6, -0.625], [-1.0, -0.625], [-1.0, -0.175], [-3.6, -0.175]],
+            rail_axes=[[[-3.6, -0.6], [-1, -0.6]], [[-3.6, -0.2], [-1, -0.2]]],
+            source="synthetic",
+        )
+    ]
+    site["routes"] = [[[float(x), -0.60], [float(x), -0.20]] for x in np.linspace(-3.55, -1.05, 10)]
     for i, az in enumerate([20.0, 140.0, 260.0]):
         v = compass(az)
         dir_ = np.array([v[1], -v[0]])

@@ -14,6 +14,7 @@ from scipy.spatial import ConvexHull
 
 from .photos import EXTENSIONS, SurveyError
 from .scene import empty_site, hull, validate
+from .site_dimensions import measured_rails
 
 
 def read_csv(path):
@@ -96,6 +97,13 @@ def import_survey(source, frames, name):
             )
         if key.startswith("TRAY-"):
             site["routes"].extend(xy(ends(a)).tolist() for a in solids if a["h"] > 0.05)
+            rails = [a for a in solids if a["tag"] == "C"]
+            if len(rails) == 2:
+                site["trays"].append(
+                    measured_rails(key, [xy(ends(a)) for a in rails], [xy(vertices(a)) for a in rails])
+                )
+            else:
+                site["notes"].append(f"{key}: side channel outlines unavailable; no outside width issued.")
         if group == "legs":
             legs[key.split("-")[1]].extend(xyz(ends(s)).tolist())
         if group == "web":

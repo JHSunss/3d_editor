@@ -39,19 +39,20 @@ h2{font-size:16px;margin:1px 0 12px}p{margin:7px 0;color:#49636c;font-size:13px}
 <option value="ground">地坪参考点</option><option value="control">已知 E / N / Z 控制点</option>
 <option value="leg">塔脚中心</option><option value="apex">塔身顶</option><option value="tip">接闪杆顶</option>
 <option value="boundary">围栏折点（按周界顺序）</option><option value="cabinet">机柜轮廓角点</option>
+<option value="slab">设备基台 · 外缘角点</option><option value="tray">走线架 · 两侧梁外角</option>
 <option value="panel-bl">天线前面 · 左下</option><option value="panel-br">天线前面 · 右下</option>
 <option value="panel-tl">天线前面 · 左上</option><option value="box">箱体参考点</option>
 <option value="dish">微波天线参考点</option><option value="unknown">其他挂点</option></select></label>
 <label class="block">特征编号<input id="id" maxlength="24" placeholder="如 P01" value="P01"></label>
 <div id="xyz" hidden><small>控制坐标（米）</small><div class="row fill"><input aria-label="东坐标" id="east" type="number" step="any" placeholder="东"><input aria-label="北坐标" id="north" type="number" step="any" placeholder="北"><input aria-label="高程" id="up" type="number" step="any" placeholder="高"></div></div>
-<label class="block" id="groupLabel" hidden>所属设备编号<input id="device" maxlength="24" placeholder="如 ANT-1"></label>
+<label class="block" id="groupLabel" hidden>所属构件编号<input id="device" maxlength="24" placeholder="如 ANT-1"></label>
 <p id="picked"></p><button id="save" class="primary">保存本点</button>
 <hr><div class="row"><h2>已保存的同名点</h2><button id="new">新建</button><button id="del">删除选中</button></div>
 <div id="entries"></div>
 <section id="pending" hidden><hr><h2>低置信度候选</h2><p>紫色为待选点。逐张查看后可勾选纳入图纸，仍按候选标注。</p><div id="extras"></div></section><hr><label class="block">排除误检编号，用逗号分隔<input id="exclude" placeholder="例如 AUTO-02, AUTO-03"></label>
 <label><input type="checkbox" id="manual">仅保留手工标注的设备</label>
 <details id="help"><summary>量测与重绘说明</summary>
-<p>默认仅显示本图支持的目标。选择编号后点“下一证据图”逐张复核。投影可能被遮挡。前面板用同一设备编号分别标注左下、右下、左上。机柜需按顺序标注至少三个角点。</p>
+<p>默认仅显示本图支持的目标。选择编号后点“下一证据图”逐张复核。投影可能被遮挡。前面板用同一设备编号分别标注左下、右下、左上。沿轮廓顺序点选。机柜至少三角点，设备基台至少四角点。走线架按直段分组，每段依次选四个外角，先沿长度方向点选。同一构件的四角共用一个构件编号，各点使用不同特征编号。</p>
 <p>缺少可靠的相机定位时，请标注至少三个非共线控制点。坐标使用同一局部东、北、高米制坐标系。</p>
 <p>点保存后请导出文件，在工具里使用复核重绘，或运行 <code>sitecad build WORK --marks marks.json --out result</code>。当前页面只在内存保存修改。</p></details>
 </aside></main>
@@ -66,7 +67,7 @@ const keys=Array.from(new Set(frames.flatMap(f=>f.hints.map(a=>a[0])))).sort();
 for(const key of keys)$("filter").add(new Option(key,key));
 const evidence=key=>frames.map((f,j)=>f.hints.some(h=>h[0]===key&&h[3])?j:-1).filter(j=>j>=0);
 $("summary").textContent=frames.length+" 张已配准照片  ·  本地工作区";
-function kind(){const k=$("kind").value;$("xyz").hidden=k!=="control";$("groupLabel").hidden=!(k.startsWith("panel-")||k==="cabinet");}
+function kind(){const k=$("kind").value;$("xyz").hidden=k!=="control";$("groupLabel").hidden=!(k.startsWith("panel-")||["cabinet","slab","tray"].includes(k));}
 function render(){
  const f=frames[idx],stage=$("stage"),paper=$("paper"),sc=zoom*Math.min(stage.clientWidth/f.w,stage.clientHeight/f.h);
  paper.style.width=Math.round(f.w*sc)+"px";paper.style.height=Math.round(f.h*sc)+"px";
@@ -114,7 +115,7 @@ $("save").onclick=()=>{
  if(!idOK(p.id)||points.some((q,j)=>j!==active&&q.id===p.id))return msg("请填写唯一编号，可使用英文、数字、点、短线与下划线。");
  if(Object.keys(pixels).length<2)return msg("同名点至少需要两张不同照片。");
  if(p.kind==="control"){p.xyz=["east","north","up"].map(k=>$(k).valueAsNumber);if(!p.xyz.every(Number.isFinite))return msg("请补全控制坐标。")}
- if(!$("groupLabel").hidden){p.group=$("device").value.trim();if(!idOK(p.group))return msg("请填写所属设备编号。")}
+ if(!$("groupLabel").hidden){p.group=$("device").value.trim();if(!idOK(p.group))return msg("请填写所属构件编号。")}
  if(active<0)points.push(p);else points[active]=p;
  changed=true;edit(-1,true);msg("已保存 "+p.id+"。完成后请导出标记。");
 };

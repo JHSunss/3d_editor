@@ -51,6 +51,7 @@ def empty_site(name, source):
         "gates": [],
         "footprints": [],
         "routes": [],
+        "trays": [],
         "legs": [],
         "members": [],
         "mounts": [],
@@ -113,12 +114,18 @@ def validate(site):
     if site["tip"] is not None:
         polyline(site["tip"], 3, "rod")
     ids = set()
-    for key in ("footprints", "legs", "mounts", "devices"):
-        for item in site[key]:
+    for key in ("footprints", "trays", "legs", "mounts", "devices"):
+        for item in site.get(key, []):
             k = identifier(item["id"])
             if k.upper() in ids:
                 raise SurveyError("Duplicate object ID: " + k)
             ids.add(k.upper())
+            if key == "trays":
+                polyline(item["outline"], 2, k, 4)
+                if "axis" in item:
+                    numeric(item["axis"], (2,), k)
+                if "rail_axes" in item:
+                    numeric(item["rail_axes"], (2, 2, 2), k)
             if key == "footprints":
                 polyline(item["outline"], 2, k, 3)
             if key in ("legs", "mounts"):

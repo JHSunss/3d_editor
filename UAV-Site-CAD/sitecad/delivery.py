@@ -18,6 +18,7 @@ from .cad import require, validate_and_plot
 from .drawings import plot_set
 from .photos import SurveyError
 from .scene import device_vertices, dump_json
+from .site_dimensions import report
 
 
 def oda_path(given=None):
@@ -256,6 +257,8 @@ def deliver(site, out, dwg="auto", oda=None):
         quality["source"] = site["source"]
         quality["quality"] = site.get("quality", {})
         quality["remarks"] = site.get("notes", [])
+        if getattr(sheets[0], "plan_metrics", None):
+            quality["site_dimensions"] = report(sheets[0].plan_metrics)
         dump_json(stage / "checks.json", quality)
         dump_json(stage / "site.json", site)
         write_register(site, stage)
