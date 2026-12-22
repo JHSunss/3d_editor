@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SiteCAD · 多视角复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183a47;background:#f5f7f8;font:14px/1.5 "Segoe UI","Microsoft Yahei",sans-serif}
+header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:15px 23px;justify-content:space-between;background:white;border-bottom:1px solid #cedce1}
+strong{font-size:18px;letter-spacing:.5px}small{color:#57747d;font-size:13px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 335px;min-height:calc(100vh - 75px)}
+article{display:flex;flex-direction:column;min-width:0;padding:14px 20px}aside{padding:19px;background:#fff;border-left:1px solid #cedce1}
+button,input,select,.upload{font:inherit;padding:8px 10px;background:#fff;color:inherit;border:1px solid #b4c8ce;border-radius:6px;max-width:100%;min-width:0}
+button,.upload{cursor:pointer}button:hover,.upload:hover{background:#edf6f6}.primary,.active{background:#096962;color:#fff;border-color:#096962}
+.primary:hover,.active:hover{background:#055851}div#stage{overflow:auto;height:calc(100vh - 205px);min-height:320px;background:#122833;margin:13px 0;border-radius:7px;position:relative}
+#paper{position:relative;display:block;margin:auto;cursor:crosshair}#photo{display:block;width:100%;height:100%;user-select:none}#ink{position:absolute;inset:0;pointer-events:none}
+.dot{position:absolute;background:#06473ed9;color:white;border:1px solid white;white-space:nowrap;border-radius:4px;padding:1px 5px;font-size:12px;transform:translate(9px,-50%)}
+.dot:before{content:"";width:10px;height:10px;border:2px solid white;border-radius:50%;position:absolute;top:50%;left:-10px;transform:translate(-50%,-50%);background:#10b99a}
+.dot.hint:before{background:#f1a445}.dot.solo{transform:translate(19px,-50%)}.dot.solo:before{left:-20px}.dot.solo:after{content:"";width:14px;border-top:1px solid white;position:absolute;top:50%;left:-14px}.dot.optional{background:#493580}.dot.optional:before{background:#a486fc}#extras>div{margin:4px 0}#extras button{font-size:12px;padding:3px 6px}.hint{background:#673500df}
+h2{font-size:16px;margin:1px 0 12px}p{margin:7px 0;color:#49636c;font-size:13px}hr{border:none;border-top:1px solid #dce5e8;margin:17px 0}
+.row.fill>*{flex:1}label[hidden]{display:none!important}@media(min-width:901px){aside{overflow-y:auto;max-height:calc(100vh - 75px)}}#entries button{padding:7px;margin:4px 4px 0 0;max-width:100%;overflow-wrap:anywhere}
+#entries{max-height:170px;overflow:auto}label.block{display:block;margin:12px 0 8px}label.block select,label.block input{width:100%;margin-top:4px}
+#status{color:#905112;font-weight:600;white-space:pre-wrap}#xy{font-family:monospace;margin-left:auto}
+#save{width:100%}summary{cursor:pointer}#help{margin-top:8px}code{overflow-wrap:anywhere}
+@media(max-width:900px){main{display:block}#stage{max-height:64vh}article{padding:12px}aside{border-left:0}}
+</style>
+<header><div><strong>SiteCAD　多视角复核</strong>　<small id="summary"></small></div>
+<div class="row"><label class="upload">导入标记<input type="file" accept=".json" hidden id="read"></label><button id="export" class="primary">导出 marks.json</button></div></header>
+<main><article>
+<div class="row"><button id="prev" aria-label="上一张">◀</button><select id="view" aria-label="选择已配准照片"></select><button id="next" aria-label="下一张">▶</button>
+<button id="fit">适应窗口</button><button id="minus">－</button><button id="plus">＋</button>
+<select id="filter" aria-label="按候选编号筛选"><option value="">当前照片支持的目标</option><option value="*">全部投影</option><option value="-">隐藏投影</option></select><button id="evidence">下一证据图</button><span id="xy"></span></div>
+<div id="stage"><div id="paper"><img draggable="false" id="photo" alt="待复核的航拍画面"><div id="ink"></div></div></div>
+<footer><small>单击标点或更正位置。方向键切换画面，按住 Shift 滚轮缩放。</small><button id="undo">移除本图标点</button></footer>
+<p id="status" aria-live="polite"></p>
+</article><aside>
+<h2>同名点量测</h2>
+<p>先选类型并填写编号。在两张以上有视差的照片中点击同一处特征，再保存本点。</p>
+<label class="block">点类型<select id="kind">
+<option value="ground">地坪参考点</option><option value="control">已知 E / N / Z 控制点</option>
+<option value="leg">塔脚中心</option><option value="apex">塔身顶</option><option value="tip">接闪杆顶</option>
+<option value="boundary">围栏折点（按周界顺序）</option><option value="cabinet">机柜轮廓角点</option>
+<option value="panel-bl">天线前面 · 左下</option><option value="panel-br">天线前面 · 右下</option>
+<option value="panel-tl">天线前面 · 左上</option><option value="box">箱体参考点</option>
+<option value="dish">微波天线参考点</option><option value="unknown">其他挂点</option></select></label>
+<label class="block">特征编号<input id="id" maxlength="24" placeholder="如 P01" value="P01"></label>
+<div id="xyz" hidden><small>控制坐标（米）</small><div class="row fill"><input aria-label="东坐标" id="east" type="number" step="any" placeholder="东"><input aria-label="北坐标" id="north" type="number" step="any" placeholder="北"><input aria-label="高程" id="up" type="number" step="any" placeholder="高"></div></div>
+<label class="block" id="groupLabel" hidden>所属设备编号<input id="device" maxlength="24" placeholder="如 ANT-1"></label>
+<p id="picked"></p><button id="save" class="primary">保存本点</button>
+<hr><div class="row"><h2>已保存的同名点</h2><button id="new">新建</button><button id="del">删除选中</button></div>
+<div id="entries"></div>
+<section id="pending" hidden><hr><h2>低置信度候选</h2><p>紫色为待选点。逐张查看后可勾选纳入图纸，仍按候选标注。</p><div id="extras"></div></section><hr><label class="block">排除误检编号，用逗号分隔<input id="exclude" placeholder="例如 AUTO-02, AUTO-03"></label>
+<label><input type="checkbox" id="manual">仅保留手工标注的设备</label>
+<details id="help"><summary>量测与重绘说明</summary>
+<p>默认仅显示本图支持的目标。选择编号后点“下一证据图”逐张复核。投影可能被遮挡。前面板用同一设备编号分别标注左下、右下、左上。机柜需按顺序标注至少三个角点。</p>
+<p>缺少可靠的相机定位时，请标注至少三个非共线控制点。坐标使用同一局部东、北、高米制坐标系。</p>
+<p>点保存后请导出文件，在工具里使用复核重绘，或运行 <code>sitecad build WORK --marks marks.json --out result</code>。当前页面只在内存保存修改。</p></details>
+</aside></main>
+<script>
+"use strict";
+const optional=/*OPTIONS*/[],frames=/*CAMERA_LIST*/[], $=q=>document.getElementById(q);
+let idx=0,zoom=1,points=[],active=-1,pixels={},dirty=false,changed=false;
+const msg=s=>$("status").textContent=s, idOK=x=>/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,23}$/.test(x);
+const byKey=Object.fromEntries(frames.map((f,j)=>[f.id,j]));
+frames.forEach((f,j)=>$("view").add(new Option(f.id,j)));
+const keys=Array.from(new Set(frames.flatMap(f=>f.hints.map(a=>a[0])))).sort();
+for(const key of keys)$("filter").add(new Option(key,key));
+const evidence=key=>frames.map((f,j)=>f.hints.some(h=>h[0]===key&&h[3])?j:-1).filter(j=>j>=0);
+$("summary").textContent=frames.length+" 张已配准照片  ·  本地工作区";
+function kind(){const k=$("kind").value;$("xyz").hidden=k!=="control";$("groupLabel").hidden=!(k.startsWith("panel-")||k==="cabinet");}
+function render(){
+ const f=frames[idx],stage=$("stage"),paper=$("paper"),sc=zoom*Math.min(stage.clientWidth/f.w,stage.clientHeight/f.h);
+ paper.style.width=Math.round(f.w*sc)+"px";paper.style.height=Math.round(f.h*sc)+"px";
+ $("ink").replaceChildren();
+ function dot(x,y,t,hint){const d=document.createElement("span");d.className="dot"+(hint?(t.startsWith("REVIEW-")?" optional":" hint"):"");d.textContent=t;d.style.left=100*x/f.w+"%";d.style.top=100*y/f.h+"%";$("ink").append(d)}
+ const key=$("filter").value;
+ $("evidence").disabled=!keys.includes(key);
+ if(key!=="-")for(const [id,x,y,observed] of f.hints){
+  if(key==="*"||(!key&&observed)||key===id)dot(x,y,id,true)
+ }
+ if(keys.includes(key))for(const d of $("ink").children)d.classList.add("solo");
+ if(pixels[f.id])dot(...pixels[f.id],$("id").value||"当前点",false);
+ $("picked").textContent="已选 "+Object.keys(pixels).length+" 个视角　"+Object.keys(pixels).join(" · ");
+ $("undo").disabled=!pixels[f.id];
+}
+function go(i){idx=Math.min(frames.length-1,Math.max(0,i));$("view").value=idx;$("photo").src="images/"+frames[idx].id+".jpg";render()}
+function pos(e){const r=$("paper").getBoundingClientRect(), f=frames[idx];return [Math.max(0,Math.min(f.w-1,Math.round((e.clientX-r.left)*f.w/r.width))),Math.max(0,Math.min(f.h-1,Math.round((e.clientY-r.top)*f.h/r.height)))]}
+$("paper").onclick=e=>{pixels[frames[idx].id]=pos(e);dirty=true;render();msg("已点选 "+frames[idx].id+"。在其他视角选择同一位置。")};
+$("paper").onmousemove=e=>$("xy").textContent=pos(e).join(" / ");
+$("undo").onclick=()=>{delete pixels[frames[idx].id];dirty=true;render()};
+$("view").onchange=()=>go(+$("view").value);$("prev").onclick=()=>go(idx-1);$("next").onclick=()=>go(idx+1);
+$("filter").onchange=()=>{
+ const ix=evidence($("filter").value);if(ix.length&&!ix.includes(idx))go(ix[0]);else render();
+};
+$("evidence").onclick=()=>{const ix=evidence($("filter").value);if(ix.length)go(ix[(ix.indexOf(idx)+1)%ix.length]);};$("fit").onclick=()=>{zoom=1;render()};
+function resize(n){const p=$("stage"),x=(p.scrollLeft+p.clientWidth/2)/p.scrollWidth,y=(p.scrollTop+p.clientHeight/2)/p.scrollHeight;zoom=Math.min(8,Math.max(1,zoom*n));render();p.scrollLeft=x*p.scrollWidth-p.clientWidth/2;p.scrollTop=y*p.scrollHeight-p.clientHeight/2}
+$("plus").onclick=()=>resize(1.5);$("minus").onclick=()=>resize(1/1.5);
+$("stage").onwheel=e=>{if(e.shiftKey){e.preventDefault();resize(e.deltaY<0?1.25:.8)}};
+window.addEventListener("resize",render);
+window.onkeydown=e=>{if(["INPUT","SELECT"].includes(e.target.tagName))return;if(e.key==="ArrowLeft")go(idx-1);if(e.key==="ArrowRight")go(idx+1)};
+function list(){$("entries").replaceChildren();points.forEach((m,j)=>{const b=document.createElement("button");b.textContent=m.id+" · "+Object.keys(m.pixels).length;b.className=active===j?"active":"";b.onclick=()=>edit(j);$("entries").append(b)})}
+function edit(j,reset=false){
+ if(!reset&&dirty&&!confirm("当前点尚未保存，放弃修改？"))return;
+ active=j;dirty=false;const p=points[j];pixels=p?{...p.pixels}:{};
+ let n=points.length+1;while(points.some(e=>e.id==="P"+String(n).padStart(2,"0")))n++;
+ $("id").value=p?.id||"P"+String(n).padStart(2,"0");
+ if(p){$("kind").value=p.kind;$("device").value=p.group||"";go(byKey[Object.keys(p.pixels)[0]])}
+ ["east","north","up"].forEach((k,i)=>$(k).value=p?.xyz?.[i]??"");
+ kind();list();render();
+}
+$("new").onclick=()=>edit(-1);
+$("del").onclick=()=>{if(active<0)return;if(confirm("要删除已选同名点吗？")){points.splice(active,1);changed=true;edit(-1,true)}};
+$("save").onclick=()=>{
+ const p={id:$("id").value.trim(),kind:$("kind").value,pixels:{...pixels}};
+ if(!idOK(p.id)||points.some((q,j)=>j!==active&&q.id===p.id))return msg("请填写唯一编号，可使用英文、数字、点、短线与下划线。");
+ if(Object.keys(pixels).length<2)return msg("同名点至少需要两张不同照片。");
+ if(p.kind==="control"){p.xyz=["east","north","up"].map(k=>$(k).valueAsNumber);if(!p.xyz.every(Number.isFinite))return msg("请补全控制坐标。")}
+ if(!$("groupLabel").hidden){p.group=$("device").value.trim();if(!idOK(p.group))return msg("请填写所属设备编号。")}
+ if(active<0)points.push(p);else points[active]=p;
+ changed=true;edit(-1,true);msg("已保存 "+p.id+"。完成后请导出标记。");
+};
+$("kind").onchange=()=>{dirty=true;kind()};
+for(const k of ["id","east","north","up","device"])$(k).oninput=()=>{dirty=true;render()};
+for(const k of ["exclude","manual"])$(k).oninput=()=>{changed=true};
+$("export").onclick=()=>{
+ if(dirty)return msg("请先保存当前点，或新建一个空白点。");
+ const include=$("manual").checked?[]:Array.from($("extras").querySelectorAll("input:checked"),n=>n.value);
+ const data={include,review_id:/*REVIEW_ID*/"",survey:/*SURVEY_ID*/"",points,exclude:$("exclude").value.split(/[,，\s]+/).filter(Boolean),manual_only:$("manual").checked};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+ const link=document.createElement("a");link.href=url;link.download="marks.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);changed=false;msg("已导出 "+points.length+" 个点。");
+};
+$("read").onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{const d=JSON.parse(await file.text());
+ if(((d.include||[]).length&&d.review_id!==/*REVIEW_ID*/"")||d.survey!==/*SURVEY_ID*/""||!Array.isArray(d.points)||d.points.some(p=>!idOK(p.id)||!p.pixels||Object.keys(p.pixels).length<2||Object.keys(p.pixels).some(k=>!(k in byKey))))throw Error();
+ if((dirty||changed)&&!confirm("导入会替换本页尚未导出的标记，继续吗？"))return;
+ for(const el of $("extras").querySelectorAll("input"))el.checked=(d.include||[]).includes(el.value);
+ points=d.points;$("exclude").value=(d.exclude||[]).join(", ");$("manual").checked=!!d.manual_only;changed=false;edit(-1,true);msg("已导入。")
+ }catch{msg("无法读取，检查所属测区和标记格式。")}finally{e.target.value=""}
+};
+window.onbeforeunload=e=>{if(changed||dirty){e.preventDefault();e.returnValue=""}};
+if(optional.length){
+ $("pending").hidden=false;
+ for(const d of optional){
+  let i=0;const row=document.createElement("div"),check=document.createElement("input"),tag=document.createElement("label"),show=document.createElement("button");
+  check.type="checkbox";check.value=d.id;check.onchange=()=>changed=true;
+  tag.append(check,document.createTextNode(d.id+"　"));show.textContent="查看 "+d.frames.length+" 张";
+  show.onclick=()=>{$("filter").value=d.id;go(byKey[d.frames[i]]);show.textContent=(i+1)+" / "+d.frames.length+"   下一张";i=(i+1)%d.frames.length};
+  row.append(tag,show);$("extras").append(row)
+ }
+}
+go(0);kind();
+</script></html>

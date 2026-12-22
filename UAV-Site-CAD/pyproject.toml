@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uav-site-cad"
+description = "Offline UAV surveys, image review and editable CAD sheets for wireless sites"
+version = "1.0.0"
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = [
+  "numpy>=2.0,<3",
+  "scipy>=1.13,<2",
+  "Pillow>=10.1,<14",
+  "ezdxf>=1.4.3,<2",
+  "reportlab>=4.2,<6",
+  "opencv-python-headless>=4.10,<6",
+  "pycolmap>=4.2,<4.3",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pypdf>=5", "ruff>=0.12", "build>=1.2"]
+
+[project.scripts]
+sitecad = "sitecad.cli:main"
+
+[project.gui-scripts]
+sitecad-gui = "sitecad.gui:main"
+
+[tool.setuptools]
+packages = ["sitecad"]
+
+[tool.setuptools.package-data]
+sitecad = ["review.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 108
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4","E7","E9","F","B","I","UP"]
+ignore = ["B023", "B905"]
