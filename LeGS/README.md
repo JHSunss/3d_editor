@@ -14,6 +14,17 @@
 
 v4 和 v5 各自继承 v1。v3 复用 v2 的反馈接口，重新计算权重。五版共用 [训练循环](train.py)、[版本分派](methods/dispatch.py)、[控制器](scene/rl_controller.py)、[奖励状态](utils/rl_utils.py) 和 [修正部分图块边界的光栅器](submodules/diff-gaussian-rasterization_fastgs)。激活任何一个版本都不会同时启用其他试验分支。
 
+## 16 场景离线看板
+
+下载后用浏览器打开 [dashboard/index.html](dashboard/index.html)，初始为空白 16 × 6 矩阵。将 [AGENT_PROMPT.md](AGENT_PROMPT.md) 交给执行机器上的 Agent。场景和评价接口确认后，按 [DASHBOARD.md](DASHBOARD.md) 归档。运行目录的 `index.html` 是生成的结果快照，支持直接打开、本地导入 JSON 或 CSV、按组配对、查看异常、同视角滑动对照和另存 HTML。
+
+```bash
+# 成功任务补齐外部指标后执行，失败和待补记录也会刷新
+"$P" -B finish.py --root "$RUN" --scenario "$S" --method "$METHOD" --fields "$W/fields.json"
+# 任何时候都可以从现有运行卡重新汇总，不会启动训练
+"$P" -B suite.py report --root "$RUN"
+```
+
 ## 从下载包开始
 
 进入本目录执行命令。仓库根目录的程序和依赖属于其他项目。完整基准操作见 [BENCH16.md](BENCH16.md)，上游代码、适配范围与许可见 [NOTICE.md](NOTICE.md)。

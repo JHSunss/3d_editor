@@ -4,6 +4,7 @@ import csv
 import hashlib
 import json
 import math
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -47,9 +48,29 @@ def digest(path, algorithm="sha256"):
     return h.hexdigest()
 
 
+def atomic(path, data):
+    path = Path(path)
+    check(not path.is_symlink(), "Output may not be a symbolic link")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if isinstance(data, str):
+        data = data.encode("utf-8")
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            prefix=".report-", suffix=".tmp", dir=path.parent, delete=False
+        ) as f:
+            tmp = Path(f.name)
+            f.write(data)
+        tmp.replace(path)
+    finally:
+        if tmp and tmp.exists():
+            tmp.unlink()
+
+
 def write_json(path, obj):
     data = json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
-    Path(path).write_bytes(data.encode())
+    # Read by the shared dashboard while multiple GPU processes publish cards.
+    atomic(path, data)
 
 
 def read_json(path):

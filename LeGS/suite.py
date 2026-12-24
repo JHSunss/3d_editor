@@ -132,6 +132,26 @@ def rows_for(root):
                 except Exception as e:
                     line.update(status="invalid", notes=str(e))
             rows.append(line)
+    # Quarantine only the invalid task. Preserve the other scenes for diagnosis.
+    from dashboard import number, valid_md5
+
+    usable = set()
+    for r in rows:
+        if r["status"] != "ok":
+            continue
+        try:
+            check(valid_md5(r["stage1_md5"]), "Missing Stage1 digest")
+            for k in SCORES + EFFICIENCY:
+                number(r[k], k)
+            check(abs(r["dilution"] - (r["roi_psnr"] - r["psnr"])) < 0.0002, "Incorrect dilution")
+            if r["method"] == "official":
+                usable.add(r["scenario"])
+            else:
+                check(r["scenario"] in usable, "Unusable official baseline")
+        except (TypeError, ValueError) as exc:
+            r.update(status="invalid", notes=str(exc))
+            for k in SCORES + EFFICIENCY:
+                r.pop(k, None)
     return rows
 
 
@@ -216,15 +236,29 @@ def summarize(rows):
 
 
 def report(root):
-    rows = rows_for(root)
+    """Read one coherent set of run cards per report; writers serialize on Linux."""
+    from dashboard import atomic, publish, snapshot
+    import io, os
+
+    root = Path(root).resolve()
     target = root / "results"
     target.mkdir(exist_ok=True)
-    with (target / "results.csv").open("w", newline="", encoding="utf8") as f:
-        writer = csv.DictWriter(f, fieldnames=COLUMNS)
+    with (target / ".refresh.lock").open("ab") as lock:
+        if os.name == "posix":
+            import fcntl
+
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        rows = rows_for(root)
+        data = snapshot(rows, root=root, label="run_cards")
+        text = io.StringIO()
+        writer = csv.DictWriter(text, fieldnames=COLUMNS)
         writer.writeheader()
         writer.writerows(rows)
-    (target / "report_draft.md").write_text(summarize(rows), encoding="utf8")
-    print("Validated", sum(r["status"] == "ok" for r in rows), "/", len(rows))
+        summary = summarize(rows)
+        atomic(target / "results.csv", text.getvalue())
+        atomic(target / "report_draft.md", summary)
+        publish(data, root / "index.html")
+        print("Validated", sum(r["status"] == "ok" for r in rows), "/", len(rows))
 
 
 if __name__ == "__main__":

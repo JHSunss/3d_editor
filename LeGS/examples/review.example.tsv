@@ -1,0 +1,3 @@
+scenario	image	label	x	y	w	h
+tower1	EXAMPLE_0001.JPG	设备边缘	320	200	320	256
+roof1	EXAMPLE_0001.JPG	屋面轮廓	640	240	320	256

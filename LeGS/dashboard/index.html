@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>LeGS · 16 场景重建评测</title>
+<style>
+:root{color-scheme:light;--bg:#f2f5f9;--paper:#fff;--ink:#142537;--muted:#5d7186;--line:#dae2eb;--pale:#f5f8fc;--navy:#0b233b;--blue:#1557c8;--sky:#e9f1ff;--green:#08765d;--red:#b34134;--amber:#98601b;--shadow:0 2px 4px #233e5e05;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,'Segoe UI','PingFang SC','Microsoft YaHei',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.05vw,34px);font-weight:650;letter-spacing:.01em;line-height:1.3}h2{font-size:18px;letter-spacing:-.3px}h3{font-size:15px}
+button,select,input{font:inherit;color:inherit}button,select{border:1px solid var(--line);background:#fff;cursor:pointer;border-radius:8px;min-height:35px;padding:6px 12px;font-size:13px;transition:background .14s,border-color .14s;color:var(--ink);white-space:nowrap}
+button{display:inline-flex;justify-content:center;align-items:center;gap:7px;font-weight:550}button:hover,select:hover{border-color:#a9b9cc;background:var(--pale)}button:disabled{opacity:.52;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #76afff;outline-offset:2px}
+select{max-width:100%;padding-right:8px}option{color:var(--ink);background:#fff}
+svg.ico{height:16px;width:16px;flex:none;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+b,strong{font-weight:650} .small,small{font-size:12px}.muted,small{color:var(--muted)}.mono,code,.num,td{font-family:var(--mono);font-variant-numeric:tabular-nums}code{overflow-wrap:anywhere}button.dark{background:var(--navy);color:white;border-color:var(--navy)}button.dark:hover{background:#1f415e}
+button.link{border:0;padding:4px 0;font-weight:550;color:var(--blue);background:transparent;min-height:26px}button.link:hover{text-decoration:underline}
+.flex,.bar,.actions,.tabs,.brand,.nav{display:flex;align-items:center;gap:10px}.wrap{flex-wrap:wrap}.bar{justify-content:space-between;gap:12px}.grow{flex:1}.page{width:min(1480px,94%);margin:auto}
+header{background:var(--paper);border-bottom:1px solid var(--line)}.nav{min-height:69px;gap:34px}.brand{font-weight:730;letter-spacing:-.9px;line-height:1;font-size:24px;gap:9px;white-space:nowrap}.brand small{font-family:var(--mono);font-size:10px;letter-spacing:.9px;padding:5px 6px;background:var(--pale);border:1px solid var(--line);border-radius:5px}
+.tabs{gap:22px;align-self:stretch}.tabs button{position:relative;min-height:50px;border:0;padding:0 3px;align-self:stretch;color:#53647a;background:transparent;border-radius:0;font-size:14px}.tabs button:hover,.tabs .on{color:var(--blue)}.tabs .on:after{content:"";height:3px;position:absolute;inset:auto 0 -1px;border-radius:3px;background:var(--blue)}
+.actions{margin-left:auto;gap:8px}.actions button{min-height:37px}
+main{padding:22px 0 30px}.banner{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(110deg,#0b2139 5%,#123456 58%,#112c47);color:#fff;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:169px;padding:25px 34px}.banner .eyebrow{color:#a9c8e3}.eyebrow{font-size:11px;line-height:1.3;font-weight:650;color:var(--muted);letter-spacing:1.6px;font-family:var(--mono)}.banner h1{margin:11px 0 12px}.banner .protocol{display:flex;flex-wrap:wrap;font-size:12px;align-items:center;gap:6px 16px;color:#d2e2ef}.protocol span{display:inline-flex;gap:6px;align-items:center}.banner #tower{position:absolute;inset:0 auto 0 46%;width:37%;transform:translateX(-30%);z-index:-1;opacity:.95;pointer-events:none}.banner #tower svg{height:100%;width:100%;display:block}
+.banner .tot{width:31%;max-width:390px;min-width:295px;position:relative}.total{font-weight:600;font-size:38px;line-height:1;letter-spacing:-1.5px;font-family:var(--mono)}.total span{font-size:19px;font-weight:400;color:#adbfce;margin-left:9px;letter-spacing:0}.tot .pct{color:#7ee5cf;font-size:13px}.tot .track{height:7px;background:#39516a;border-radius:4px;margin:13px 0 12px;overflow:hidden;display:flex}.track i{display:block;height:100%}.dots{display:flex;gap:12px 19px;flex-wrap:wrap;color:#cedcea;font-size:12px}.dots b{margin-left:4px;color:#fff;font-family:var(--mono);font-size:13px}.dot{display:inline-block;vertical-align:middle;height:7px;width:7px;border-radius:50%;background:var(--dot);margin-right:6px}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:13px 2px}.meta span{display:flex;gap:6px;align-items:center}.meta .ico{width:14px;height:14px}
+.card{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}.pad{padding:20px 22px}.card .head{padding:18px 21px 15px}.lead{color:var(--muted);font-size:13px;margin-top:5px}.grid{display:grid;grid-template-columns:minmax(0,1fr) 327px;gap:18px;align-items:start}.aside{position:sticky;top:12px;display:grid;gap:14px;min-width:0}.seg{display:inline-flex;gap:3px;align-items:center;padding:3px;background:#edf2f7;border-radius:9px;max-width:100%;flex-wrap:wrap}.seg button{padding:4px 10px;min-height:29px;border:1px solid transparent;background:transparent;border-radius:6px;font-size:12px;color:#566a80;font-weight:500}.seg button:hover{background:#ffffffaf}.seg .on{color:var(--ink);background:var(--paper);border-color:#d6dfe9;box-shadow:0 1px 3px #142c4912;font-weight:650}
+.filters{padding:0 21px 15px;display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap}.groups{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.groups button{background:transparent;border-radius:7px;border:0;font-size:13px;color:#51657b;min-height:31px;padding:5px 9px}.groups button:hover{background:var(--pale)}.groups .on{color:var(--blue);background:var(--sky);font-weight:650}.groups i{font:11px var(--mono);font-style:normal;opacity:.9}.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tablewrap{overflow-x:auto;max-width:100%;scrollbar-width:thin}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}td,th{padding:10px 13px;border-bottom:1px solid #e9eef4;white-space:nowrap}th{font-weight:600;font-size:12px;color:var(--muted);background:var(--pale)}td{text-align:right}td:first-child{text-align:left}tr:last-child td{border:0}.txt{font-family:inherit;white-space:normal;text-align:left;overflow-wrap:anywhere}.r{text-align:right}.c{text-align:center}.matrix{min-width:741px;table-layout:fixed}.matrix td,.matrix th{text-align:center;padding:4px 5px;border-bottom:1px solid #edf1f5}.matrix thead th{height:44px;color:#33465a;font:600 13px var(--mono);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.matrix th:first-child,.matrix td:first-child{width:19%;text-align:left;padding-left:20px;font-size:13px;background:white;position:sticky;left:0;z-index:2}.matrix thead th:first-child{background:var(--pale);font-family:inherit}.matrix th:last-child{width:9%}.matrix td:last-child{font:12px var(--mono);color:var(--muted)}.matrix .group th{position:static;color:#53687c;border:0;background:#f8fafc;line-height:2.3;font-size:12px;letter-spacing:.4px;text-align:left}.group .stripe{display:inline-block;width:3px;height:12px;margin-right:9px;border-radius:2px;background:var(--tone);vertical-align:-1px}.group small{font:11px var(--mono);margin-left:10px;letter-spacing:0}
+.cell{width:100%;border:1px solid transparent;min-height:32px;font-size:13px;line-height:1.2;padding:6px 2px;min-width:0;border-radius:6px;font-weight:560;gap:5px;font-family:var(--mono)}.cell.state{font-family:inherit;font-size:12px;font-weight:450;background:#f5f7fa;color:#76869a}.cell:hover{filter:brightness(.96);border-color:#b3c5dc}.cell.selected{outline:2px solid #2467d5;outline-offset:-1px}.matrix td:first-child button{min-height:30px;padding:3px 0;border:0;background:transparent;color:inherit;font-family:var(--mono);font-size:13px;font-weight:600;display:block;text-align:left;overflow:hidden;text-overflow:ellipsis;width:100%}.matrix tr.picked td{background:#f0f6ff}.matrix tr.picked td:first-child{color:#1557c8;box-shadow:inset 3px 0 var(--blue)}.matrix tr:hover td:first-child button{color:var(--blue)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:500;line-height:1.5;white-space:nowrap;color:var(--muted);background:var(--pale);font-family:'Segoe UI','Microsoft YaHei',sans-serif}
+.state.ok,.badge.ok{background:#e1f5ef;color:#086a55}.state.failed,.state.invalid,.badge.failed,.badge.invalid{background:#feebe9;color:#a63329}.state.blocked,.state.paused,.badge.blocked,.badge.paused,.state.await_metrics,.badge.await_metrics{background:#fff2db;color:#875817}.state.running,.badge.running{background:#e4eeff;color:#1553b9}.positive{color:var(--green)}.negative{color:var(--red)}.legend{padding:12px 20px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:5px 13px;align-items:center}.legend i{display:inline-block;height:9px;width:13px;border-radius:2px;margin-right:5px}
+.aside h2{font-family:var(--mono);font-size:21px;letter-spacing:-.4px;overflow-wrap:anywhere;line-height:1.3}.aside .mini{padding:17px 20px}.key{font-family:var(--mono);font-size:12px;letter-spacing:.25px;font-weight:600;color:var(--blue)}.muteblock{padding:13px 14px;background:var(--pale);color:#41566c;border-radius:8px;overflow-wrap:anywhere;font-size:13px;margin:13px 0}
+.el{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;font-size:12px}.el span{color:var(--muted)}.el b{font-family:var(--mono);font-weight:500}.cut{border-top:1px solid var(--line);margin:14px 0}.rankline{display:flex;gap:11px;align-items:flex-start;padding:8px 0}.rankline+.rankline{border-top:1px solid #edf1f5}.tag{font:600 12px var(--mono);padding:4px 7px;background:#eaf1fb;color:#204f88;border-radius:5px;white-space:nowrap}.rankline p{font-size:13px}.rankline small{display:block;margin-top:3px;line-height:1.5}
+.panelstack{display:grid;gap:16px;min-width:0}.dual{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:17px}.dense td{font-size:12px;padding:7px 1px}.dense th{background:transparent;font-size:11px;font-weight:550;padding:5px 1px}.dense td:first-child{font-family:inherit;font-size:12px;color:#53657a}.dense .highlight td{font-weight:650}
+.quality{min-width:820px}.quality td,.quality th{text-align:right}.quality td:first-child,.quality th:first-child{text-align:left;padding-left:22px}.quality td:last-child,.quality th:last-child{padding-right:22px}.quality .chart{width:28%}.plot{position:relative;height:18px;background:#f2f5f9;border-radius:3px;min-width:116px}.plot:after{position:absolute;content:"";height:100%;width:1px;background:#8a9aad;left:50%}.plot i{height:10px;display:block;position:absolute;top:4px;border-radius:2px}
+.help{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.65;background:#edf4ff;padding:12px 15px;border:1px solid #d2e4fa;color:#244d7f;border-radius:9px;overflow-wrap:anywhere}.help .ico{margin-top:3px}.warn{background:#fff5e8;color:#8b5220;border-color:#f7ddbb}.empt{text-align:center;color:var(--muted);padding:25px 20px}.empt h3{color:var(--ink);margin:12px 0 5px}.empt .ico{width:30px;height:30px;color:#6987a3}
+.sides{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(225px,.75fr);gap:16px;align-items:start}.stage{display:grid;place-items:center;min-height:230px;padding:15px;background:#102238;border-radius:10px}.wipe{position:relative;width:100%;overflow:hidden;isolation:isolate;background:#27384d;touch-action:pan-y;cursor:ew-resize}.wipe img{display:block;user-select:none;pointer-events:none;width:100%;image-rendering:pixelated}.wipe img.second{position:absolute;inset:0}.wipe .divider{position:absolute;top:0;bottom:0;width:2px;background:#fff;transform:translateX(-1px);box-shadow:0 0 2px #000}.divider i{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;background:white;border-radius:50%;height:33px;width:33px;font-size:18px;font-style:normal;box-shadow:0 2px 8px #0003}.wipe strong{position:absolute;top:10px;padding:4px 9px;background:#0a1c31cb;color:white;border-radius:6px;font-size:12px}.preview img{width:100%;max-height:380px;object-fit:contain;display:block;background:#102238;border-radius:8px;image-rendering:pixelated}.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;margin-top:16px}.strip button{display:flex;flex-direction:column;min-width:0;padding:5px}.strip img{width:100%;height:84px;object-fit:contain;background:var(--navy);border-radius:4px}.strip .on{border-color:var(--blue);background:var(--sky);color:var(--blue)}.slider{width:100%;accent-color:var(--blue)}.caption{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;font-size:12px;color:var(--muted)}
+.issue{padding:14px 22px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap;overflow-wrap:anywhere}.issue p{flex:1 1 290px;font-size:13px}.issue .mono{font-weight:600;min-width:125px}
+.guide{display:grid;grid-template-columns:1fr 1fr;gap:17px}.guide .card{padding:20px 23px}.guide .n{font:600 13px var(--mono);display:inline-block;color:var(--blue);margin-right:10px}.guide p{margin-top:9px;line-height:1.85;font-size:13px;color:#475d72}.cmd{display:block;background:var(--navy);color:#d5e9ff;white-space:pre-wrap;word-break:break-all;border-radius:8px;font:12px/1.75 var(--mono);padding:13px 15px;margin-top:13px}.alertbox{background:#fff2e4;color:#843706;padding:11px 15px;margin-bottom:12px;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}.notice{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);box-shadow:0 5px 20px #0b233b22;z-index:9;padding:11px 17px;color:white;background:var(--navy);border-radius:9px;max-width:90vw}.foot{color:var(--muted);border-top:1px solid var(--line);padding:16px 1px 0;font-size:12px;margin-top:21px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(max-width:1160px){.grid{grid-template-columns:minmax(0,1fr) 288px;gap:12px}.page{width:96%}.nav{gap:22px}.tabs{gap:14px}.matrix{min-width:675px}.banner #tower{left:47%;width:33%}.pad{padding:17px}.matrix th:first-child,.matrix td:first-child{padding-left:12px}.card .head{padding:16px}.filters{padding:0 16px 12px;gap:8px}}
+@media(max-width:1010px){.grid{grid-template-columns:1fr}.aside{position:static;grid-template-columns:1fr 1fr;align-items:start}.banner{padding:22px 24px}.banner #tower{left:47%;width:26%;opacity:.58}.nav{flex-wrap:wrap;gap:5px 15px;padding-top:13px}.tabs{order:3;width:100%;justify-content:space-between;gap:8px}.tabs button{min-height:44px;font-size:13px}.banner .tot{min-width:255px}.dots{gap:6px 10px}.protocol{max-width:325px}.guide{grid-template-columns:1fr}.matrix{min-width:670px}.tools{max-width:100%}.tools label{min-width:0}}
+@media(max-width:710px){.page{width:calc(100% - 24px)}.brand{font-size:20px}.brand small{display:none}.actions{gap:5px}.actions button{font-size:12px;padding:5px 8px}.tabs{overflow-x:auto;gap:18px;scrollbar-width:thin}.tabs button{flex:none;font-size:13px}.banner{flex-direction:column;align-items:flex-start;gap:21px;padding:21px}.banner #tower{right:-30px;left:auto;width:58%;height:65%;transform:none;opacity:.52}.banner .tot{width:100%;max-width:none;min-width:0}.banner h1{font-size:24px;margin:9px 0}.banner .protocol{font-size:11px;gap:3px 10px}.protocol span:last-child{display:none}.tot .track{margin:10px 0}.total{font-size:30px}.meta{gap:5px;line-height:1.5;padding:12px 1px}.meta span{font-size:11px}main{padding-top:12px}.bar{flex-wrap:wrap}.grid,.aside,.dual,.sides,.guide{grid-template-columns:minmax(0,1fr)}.card .head,.pad{padding:14px}.filters{padding:0 12px 12px}.groups{gap:2px}.groups button{padding:4px 6px;font-size:12px}.groups i{display:none}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.stage{padding:7px}.matrix td button{min-height:35px}.sides{gap:12px}.tablewrap{scrollbar-color:#b4c5da transparent}.actions .ico{display:none}.matrix th:first-child,.matrix td:first-child{width:112px}.issue{padding:14px}.legend{padding:12px}.banner .eyebrow{font-size:10px}.titlemini{font-size:12px}}
+@media(max-width:390px){.actions button{font-size:11px;padding:5px 7px}.nav{gap:4px}.groups button{font-size:11px}.seg button{padding:3px 7px}.brand{gap:4px}.tools{gap:5px}.groups{gap:0}.dots{font-size:11px}.tabs{gap:15px}}
+@media print{header .actions,header .tabs,.aside,.filters,.foot,.notice,.link,.slider{display:none}.banner{print-color-adjust:exact}.grid,.panelstack{display:block}.page{width:100%}.card{margin-bottom:15px;break-inside:avoid}.matrix,.quality{min-width:0;font-size:10px}.tablewrap{overflow:visible}.cell{font-size:10px;min-height:24px}.matrix td{padding:1px 2px}body{background:white}}
+.tabs .short{display:none}.banner #tower{mask-image:linear-gradient(to right,transparent,#000 19%,#000 81%,transparent)}
+@media(max-width:710px){
+ .tabs{gap:2px;overflow:visible;display:grid;grid-template-columns:repeat(5,1fr);width:100%}
+ .tabs button{gap:5px;font-size:12px;padding:0 2px}
+ .tabs .wide{display:none}.tabs .short{display:inline}
+ .tabs svg.ico{width:14px;height:14px}
+ .banner #tower{opacity:.4;right:-48px;mask-image:linear-gradient(to right,transparent,#000 65%,transparent)}
+ .banner .eyebrow{letter-spacing:.9px;font-size:10px}
+ .matrix th:first-child,.matrix td:first-child{box-shadow:2px 0 3px #dae2eb50}
+ .matrix .group th{box-shadow:none}
+ .filters small{font-size:11px}
+ .grid .head h2{font-size:16px}
+ .grid .head .tools{gap:6px}
+ .matrix .cell{font-size:12px}
+ .caption{flex-wrap:wrap}
+ .groups button{font-size:12px}
+ .aside .card{scroll-margin:12px}
+}
+@media(max-width:380px){
+ .groups{width:100%;gap:1px;justify-content:space-between}
+ .groups button{font-size:11px;padding:4px}
+ .tabs svg.ico{display:none}
+ .banner h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<header><div class="page nav">
+<div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#133354"/><g transform="rotate(-30 18 18)"><ellipse cx="18" cy="11" rx="10" ry="3.5" fill="#79edda"/><ellipse cx="18" cy="18.2" rx="12" ry="3.5" fill="#8fbefe"/><ellipse cx="18" cy="25.4" rx="8.5" ry="3.5" fill="#fff"/></g></svg>LeGS <small>BENCH 16</small></div>
+<nav class="tabs" id="tabs" aria-label="报告章节"></nav>
+<div class="actions"><button id="importBtn">导入快照</button><button id="saveBtn" class="dark">保存 HTML</button>
+<input id="file" type="file" accept=".json,.csv,application/json,text/csv" hidden></div></div></header>
+<main class="page">
+<div class="banner">
+<div id="tower" aria-hidden="true"></div>
+<div><div class="eyebrow">3D GAUSSIAN SPLATTING &nbsp; / &nbsp; STAGE 2</div>
+<h1>16 场景重建质量评测</h1>
+<div class="protocol"><span>30,000 步</span><span>1/2 分辨率</span><span>每 8 张留 1 张</span><span>Seed 0</span></div></div>
+<div class="tot" id="progress"></div>
+</div>
+<div class="meta" id="meta"></div>
+<div class="alertbox" id="error" role="alert" hidden></div>
+<section id="workspace" aria-label="评测详情"></section>
+<div class="foot"><span>LeGS ROI · 主表只收同快照、同划分的 30k 结果</span><span>离线快照 &nbsp; / &nbsp; 数据仅在本机处理</span></div>
+</main>
+<div id="notice" class="notice" role="status" hidden></div>
+<noscript>请使用允许本地 JavaScript 的现代浏览器打开离线报告。</noscript>
+<script type="application/json" id="experiment-data">{}</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const methods=['official','v1','v4','v2','v3','v5'], variants=methods.slice(1);
+const groups=['tower','roof','overseas'], counts=[4,6,6], gNames=['塔站','屋顶站','海外塔站'], colors=['#2673c7','#008579','#9166bd'];
+const names={official:'Inria',v1:'v1',v2:'v2',v3:'v3',v4:'v4',v5:'v5',gt:'GT'};
+const desc={official:'官方 3DGS 基线',v1:'软框与跨圈支持',v4:'多视角验证分裂',v2:'塔区可见性加权',v3:'塔内结构残差',v5:'互补视角调度'};
+const labels={not_run:'未开始',running:'运行中',await_metrics:'待补指标',ok:'已验证',failed:'失败',invalid:'未通过',blocked:'输入阻塞',paused:'已暂停'};
+const issues=['failed','blocked','invalid','paused','await_metrics'];
+const metrics={
+  roi_psnr:['ROI-PSNR','dB',3,1],roi_ssim:['ROI-SSIM','',4,1],roi_lpips:['ROI-LPIPS','',4,-1],
+  mask_psnr:['MASK-PSNR','dB',3,1],psnr:['全图 PSNR','dB',3,1],ssim:['全图 SSIM','',4,1],
+  lpips:['全图 LPIPS','',4,-1],dilution:['ROI − 全图','dB',3,0],gaussians:['高斯数','万',2,0],
+  train_min:['训练时间','min',2,-1],peak_mem_gb:['峰值显存','GB',2,-1],model_mb:['模型体积','MB',1,-1],
+  render_s_per_frame:['渲染耗时','ms/帧',2,-1]
+};
+const keys=Object.keys(metrics), headers='group,scenario,mode,method,stage1_src,stage1_md5,resolution,iters,seed,psnr,ssim,lpips,roi_psnr,roi_ssim,roi_lpips,mask_psnr,dilution,gaussians,train_min,peak_mem_gb,model_mb,render_s_per_frame,reg_rate,sparse_points,reproj_px,sfm_min,gps_residual_m,status,notes'.split(',');
+const icons={upload:'M12 16V3M6 9l6-6 6 6M4 15v5h16v-5',down:'M12 3v13M6 10l6 6 6-6M4 17v4h16v-4',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',chart:'M4 19V9M12 19V4M20 19v-6M2 21h20',image:'M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M17 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',warn:'M12 4L2 21h20L12 4ZM12 10v5M12 18v.1',help:'M4 3h14a2 2 0 0 1 2 2v16H5a2 2 0 0 1-2-2V4Zm0 15h16M8 8h8M8 12h5',info:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M12 11v6M12 7v.1',right:'M4 12h15m-6-6 6 6-6 6',time:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M12 6v6l4 2',check:'M4 12l5 5L20 5',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3'};
+function ico(k){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>'}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function requireThat(x,t){if(!x)throw new Error(t)}
+function blank(){
+ const scenes=groups.flatMap((g,j)=>Array.from({length:counts[j]},(_,i)=>({id:g+(i+1),group:g})));
+ return {schema:'legs-16/1',source:'layout',scenes,rows:scenes.flatMap(s=>methods.map(method=>({method,scenario:s.id,status:'not_run',notes:''}))),views:[],notes:[],triplets:[],checks:[],alerts:[]}
+}
+function validate(d){
+ requireThat(d.schema==='legs-16/1' && d.scenes?.length===16 && d.rows?.length===96,'请导入本工具生成的 index.json 或 results.csv。');
+ const ids=new Set(d.scenes.map(s=>s.id));
+ requireThat(ids.size===16 && d.scenes.every(s=>typeof s.id==='string' && s.id.trim() && s.id.length<=120) && groups.every((g,i)=>d.scenes.filter(s=>s.group===g).length===counts[i]),'场景应分为 4、6、6 三组，名称不能重复。');
+ const seen=new Set();
+ for(const r of d.rows){
+  const k=r.scenario+'/'+r.method;
+  requireThat(ids.has(r.scenario)&&methods.includes(r.method)&&Object.hasOwn(labels,r.status)&&!seen.has(k),'重复或未知的任务 '+k); seen.add(k);
+  if(r.status!=='ok')continue;
+  requireThat(keys.every(m=>Number.isFinite(r[m])) && /^[a-f0-9]{32}$/i.test(r.md5||'') && Math.abs(r.roi_psnr-r.psnr-r.dilution)<.0002,'成功行缺指标、快照摘要或 dilution 不符 '+k);
+  requireThat(Math.abs(r.ssim)<=1 && Math.abs(r.roi_ssim)<=1 && Math.min(r.lpips,r.roi_lpips)>=0 && Number.isInteger(r.gaussians) && Math.min(...keys.slice(8).map(x=>r[x]))>0,'非法质量或资源数值 '+k);
+  const base=d.rows.find(x=>x.scenario===r.scenario && x.method==='official');
+  requireThat(base?.status==='ok' && base.md5===r.md5,'官方基线缺失或快照不一致 '+k)
+ }
+ for (const k of ['views','notes','checks','triplets','alerts'])requireThat(Array.isArray(d[k])&&d[k].every(x=>ids.has(x.scenario)), '附表异常 '+k);
+ for(const v of d.views){
+  requireThat(typeof v.label==='string' && Array.isArray(v.rect) && v.rect.length===4 && v.rect.every(Number.isInteger),'裁剪信息不完整');
+  for(const [m,b] of Object.entries(v.pictures)){
+    requireThat((m==='gt'||methods.includes(m))&&typeof b==='string'&&/^data:image\/png;base64,iVBOR[0-9a-z+/=]+$/i.test(b),'只允许嵌入的 PNG 对照图');
+    if(m!=='gt')requireThat(d.rows.some(x=>x.scenario===v.scenario&&x.method===m&&x.status==='ok'),'未验证的裁剪图')
+  }
+ }
+ for(const s of d.scenes)requireThat(!s.label||/^[\p{L}\p{N} ·_-]{1,16}$/u.test(s.label),'无效分组标签');
+ for(const t of [...d.notes,...d.alerts])requireThat(methods.includes(t.method),'未知的备注版本');
+ for(const t of d.triplets) requireThat(methods.includes(t.method)&&keys.every(k=>t.values[k]?.length===3&&t.values[k].every(Number.isFinite)),'三种子记录不完整');
+ for(const t of d.checks)requireThat(Object.hasOwn(labels,t.status)&&typeof t.method==='string','模式 B 记录不完整');
+ return d
+}
+function parseCSV(text){
+ let fields=[],row=[],v='',quoted=false;
+ text=text.replace(/^\uFEFF/,'');
+ for(let i=0;i<=text.length;i++){
+  const c=text[i]??'\n';
+  if(c==='"'){ if(quoted&&text[i+1]==='"'){v+='"';i++}else quoted=!quoted }
+  else if(!quoted&&c===','){row.push(v);v=''}
+  else if(!quoted&&(c==='\n'||c==='\r')){row.push(v);if(row.length>1||v)fields.push(row);row=[];v='';if(c==='\r'&&text[i+1]==='\n')i++}
+  else v+=c
+ }
+ requireThat(!quoted && fields.shift()?.join(',')===headers.join(',')&&fields.length===96,'浏览器导入要求标准 29 列和全部 96 行。零散结果请用 dashboard.py --csv 配合 --layout。');
+ const d=blank();d.source='CSV';d.created=new Date().toISOString();d.scenes=[];d.rows=[];
+ for(const f of fields){
+  requireThat(f.length===headers.length,'CSV 行宽不一致');
+  const raw=Object.fromEntries(headers.map((k,i)=>[k,f[i]]));
+  requireThat(raw.iters==='30000'&&raw.resolution==='2'&&raw.seed==='0'&&raw.mode===(raw.method==='official'?'baseline':'A'),'混入其他步数、划分协议、种子或模式。');
+  const present=d.scenes.find(s=>s.id===raw.scenario);
+  if(!present)d.scenes.push({id:raw.scenario,group:raw.group});else requireThat(present.group===raw.group,'同场景分组不一致');
+  const rec={scenario:raw.scenario,method:raw.method,status:raw.status,notes:raw.notes,md5:raw.stage1_md5.toLowerCase()};
+  if(raw.status==='ok')for(const m of keys){requireThat(raw[m].trim().length>0,'缺失 '+m);rec[m]=Number(raw[m])}
+  d.rows.push(rec)
+ }
+ return d
+}
+function tower(){
+ let a='<svg viewBox="0 0 460 190" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="halo"><stop stop-color="#228fca" stop-opacity=".35"/><stop offset="1" stop-color="#2b92d7" stop-opacity="0"/></radialGradient></defs><ellipse cx="235" cy="109" rx="221" ry="145" fill="url(#halo)"/>';
+ let seed=48;const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ const line=(x,y,u,v,opacity=.55,width=1)=>'<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="#91d9f3" opacity="'+opacity+'" stroke-width="'+width+'"/>';
+ const spot=(x,y,r,alpha,t)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+t+'" opacity="'+alpha+'"/>';
+ for(let i=0;i<430;i++){const x=rand()*440+10,y=rand()*190;a+=spot(x,y,rand()*.8+.2,rand()*.42,'#94ccf6')}
+ for(let j=0;j<4;j++){
+   const cy=49+j*38,rx=122+j*18;
+   a+='<ellipse cx="232" cy="'+cy+'" rx="'+rx+'" ry="21" transform="rotate(-8 232 '+cy+')" stroke="#68c7ee" stroke-dasharray="2 4" opacity=".53" fill="none"/>';
+   for(let k=0;k<185;k++){const q=rand()*6.28,x=rx*Math.cos(q),y=21*Math.sin(q)-x*.14;a+=spot(x+232+(rand()-.5)*24,y+cy+(rand()-.5)*10,rand()*1.15+.16,rand()*.74,'#73cfff')}
+   const q=1.1+j*1.2,x=rx*Math.cos(q);a+=spot(232+x,cy+21*Math.sin(q)-x*.14,3,.9,'#86f5d8')
+ }
+ for(let j=0;j<9;j++){
+   const y=57+j*17,l=227-j*3,r=237+j*3;
+   a+=line(l,y,r,y,.5)+line(l,y,r+3,y+17)+line(r,y,l-3,y+17)+line(l,y,l-3,y+17,.9,1.5)+line(r,y,r+3,y+17,.9,1.5);
+   for(let k=0;k<35;k++)a+=spot(l+rand()*(r-l),y+rand()*17,.3+rand()*1.2,rand()*.75,'#ccf5ff')
+ }
+ a+=line(232,62,232,7,1,1.4)+line(206,52,258,52,.8,1.8)+line(210,44,224,60)+line(254,44,240,60)+line(208,72,256,72);
+ for(const x of [206,218,246,258]){
+   a+='<rect x="'+(x-3)+'" y="29" width="6" height="31" rx="1" fill="#7bd8ee" fill-opacity=".32" stroke="#bfe9f2"/>';
+   for(let i=0;i<22;i++)a+=spot(x+rand()*6-3,29+rand()*31,rand()*1.3,.9,'#e2ffff')
+ }
+ return a+spot(232,7,2.5,1,'#a6ffe5')+'</svg>'
+}
+let data,lookup,sceneList;
+const state={tab:'overview',group:'all',metric:'roi_psnr',ref:'official',mode:'abs',index:0,method:'official',fair:'paired',view:0,left:'official',right:'v1',filter:'problems'};
+const nav=[['overview','实验总览','grid'],['compare','分组比较','chart'],['photos','画质复核','image'],['records','异常与复跑','warn'],['guide','填报说明','help']];
+const groupName=g=>esc(sceneList.find(s=>s.group===g)?.label||gNames[groups.indexOf(g)]);
+function number(x,k=state.metric,delta=false){
+ if(!Number.isFinite(x))return '—';
+ let v=k==='gaussians'?x/10000:k==='render_s_per_frame'?x*1000:x;
+ const p=metrics[k][2];if(Math.abs(v)<.5*10**(-p))v=0;
+ return (delta&&v>0?'+':'')+v.toFixed(p)
+}
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+function median(a){if(!a.length)return null;const b=a.slice().sort((u,v)=>u-v),i=b.length>>1;return b.length%2?b[i]:(b[i-1]+b[i])/2}
+function countStatus(k){return data.rows.filter(r=>r.status===k).length}
+function cls(x,k){const z=x*metrics[k][3];return z>0?'positive':z<0?'negative':''}
+const badge=s=>'<span class="badge '+s+'">'+(s==='ok'?ico('check'):'')+esc(labels[s])+'</span>';
+const get=(i,m)=>lookup[i][m];
+const ok=(i,m)=>get(i,m).status==='ok';
+function diff(i,m,k=state.metric,ref=state.ref){return ok(i,m)&&ok(i,ref)?get(i,m)[k]-get(i,ref)[k]:null}
+function chosenScenes(g){return sceneList.map((s,i)=>({s,i})).filter(o=>g==='all'||g===o.s.group)}
+const btn=(key,txt,active=false,extra='')=>'<button type="button" data-do="'+esc(key)+'" class="'+(active?'on ':'')+extra+'"'+(active?' aria-pressed="true"':'')+'>'+txt+'</button>';
+const seg=(tag,list,active)=>'<div class="seg">'+list.map(([k,n])=>btn(tag+':'+k,n,k===active)).join('')+'</div>';
+function select(id,caption,list,active){return '<select data-pick="'+id+'" aria-label="'+esc(caption)+'">'+list.map(([v,l])=>'<option value="'+esc(v)+'"'+(String(v)===String(active)?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>'}
+function metricLabel(k=state.metric){const m=metrics[k];return m[0]+(m[1]?' · '+m[1]:'')+[' ↓','',' ↑'][m[3]+1]}
+const metricSelect=()=>select('metric','显示指标',keys.map(k=>[k,metricLabel(k)]),state.metric);
+function groupFilter(){return '<div class="groups">'+['all',...groups].map((g,i)=>btn('group:'+g,(i?groupName(g):'全部场景')+' <i>'+(i?counts[i-1]:16)+'</i>',state.group===g)).join('')+'</div>'}
+const empty=(heading,note,icon='chart')=>'<div class="empt">'+ico(icon)+'<h3>'+heading+'</h3><p>'+note+'</p></div>';
+const help=(text,warning=false)=>'<div class="help'+(warning?' warn':'')+'">'+ico(warning?'warn':'info')+'<span>'+text+'</span></div>';
+function summary(){
+ const n=countStatus('ok'),err=data.rows.filter(r=>issues.includes(r.status)).length,active=countStatus('running'),left=96-n-active-err;
+ const complete=lookup.filter(o=>methods.every(m=>o[m].status==='ok')).length;
+ const stat=[['#71e2c2','已验证',n],['#83b9ff','运行中',active],['#ffbe78','待核对',err],['#718aa6','未开始',left]];
+ $('progress').innerHTML='<div class="bar"><div class="total">'+n+'<span>/ 96</span></div><div class="pct">'+complete+' / 16 场景已齐</div></div>'+
+ '<div class="track" aria-label="通过 '+n+' 项，共 96 项">'+stat.slice(0,3).map(([c,l,v])=>'<i style="width:'+100*v/96+'%;background:'+c+'"></i>').join('')+'</div>'+
+ '<div class="dots">'+stat.map(([c,l,v])=>'<span><i class="dot" style="--dot:'+c+'"></i>'+l+'<b>'+v+'</b></span>').join('')+'</div>';
+ const title=data.source==='run_cards'?'已读取运行卡':data.source==='CSV'?'CSV 导入 · 无运行卡和图片':'预设清单 · 尚未导入实验';
+ const when=data.created&&data.source!=='layout'&&Number.isFinite(Date.parse(data.created))?new Date(data.created).toLocaleString('zh-CN',{hour12:false}):'官方基线 16 项 + 模式 A 80 项';
+ $('meta').innerHTML='<span>'+ico('lock')+title+' &nbsp; / &nbsp; 每个场景独立配对</span><span>'+ico('time')+esc(when)+'</span>';
+}
+function adopt(d){
+ d=validate(d);
+ const grid=d.scenes.map(s=>Object.fromEntries(d.rows.filter(r=>r.scenario===s.id).map(r=>[r.method,r])));
+ data=d;lookup=grid;sceneList=d.scenes;
+ Object.assign(state,{tab:'overview',index:0,group:'all',method:'official',view:0,mode:'abs',ref:'official',left:'official',right:'v1',filter:'problems'});
+ const filled=lookup.findIndex(o=>o.v1.status==='ok');if(filled>=0){state.index=filled;state.method='v1'}
+ else{const i=lookup.findIndex(o=>o.official.status==='ok');if(i>=0)state.index=i}
+ $('error').hidden=true;summary();paint()
+}
+function detail(){
+ const i=state.index,m=state.method,s=sceneList[i],r=get(i,m),ref=state.ref,done=methods.filter(k=>ok(i,k)).length;
+
+ let out='<aside class="aside"><div class="card pad" id="details"><div class="bar"><span class="eyebrow">'+esc(groupName(s.group))+' / '+String(i+1).padStart(2,'0')+'</span>'+badge(r.status)+'</div>'+
+ '<h2 style="margin:10px 0 4px">'+esc(s.id)+'</h2><div class="flex"><span class="tag">'+names[m]+'</span><strong>'+desc[m]+'</strong></div>';
+ if(r.status==='ok'){
+  out+='<div class="cut"></div><table class="dense"><thead><tr><th>指标</th><th class="r">实测</th><th class="r">Δ '+names[ref]+'</th></tr></thead><tbody>';
+  out+=keys.map(k=>{const d=diff(i,m,k,ref);return '<tr class="'+(k===state.metric?'highlight':'')+'"><td>'+metrics[k][0]+' '+(k==='gaussians'?'万':k==='render_s_per_frame'?'ms':k==='train_min'?'min':k==='peak_mem_gb'?'GB':k==='model_mb'?'MB':'')+'</td><td>'+number(r[k],k)+'</td><td class="'+cls(d,k)+'">'+(m===ref?'基准':number(d,k,true))+'</td></tr>'}).join('')+'</tbody></table>';
+  out+='<div style="margin-top:10px">'+seg('ref',[['official','对照 Inria'],['v1','对照 v1']],ref)+'</div>';
+  if(r.notes)out+='<p class="muteblock">'+esc(r.notes)+'</p>'
+ }else{
+  const pending=m==='official'?'先验证官方 30k、GT 和评测文件，随后才能计算方法增益。':!ok(i,'official')?'等待本场景官方基线通过。':'基线已就绪。请使用同一份冻结清单和种子。';
+  const descStatus={running:'以最后写入的运行卡为准，请核实进程状态。',await_metrics:'训练与渲染已结束。检查七项画质指标和效率字段，运行 finish.py。',paused:'已暂停。保留当前日志与运行目录。'};
+  const msg=r.notes&&r.notes!=='Missing run card'?r.notes:'';
+  out+='<div class="muteblock">'+esc(descStatus[r.status]||((!msg||r.status==='not_run')?pending:''))+(msg?'<div>'+esc(msg)+'</div>':'')+'</div>';
+  if(issues.includes(r.status))out+=btn('tab:records','检查异常 '+ico('right'),false,'link');
+ }
+ const attrs=[['本场景进度',done+' / 6'],['训练 / 留出',s.train&&s.test?s.train+' / '+s.test:null],['分组方式',s.partition==='height4'?'GPS 高度分层':s.partition==='flight_csv'?'航圈表':null],['快照 MD5',r.md5?String(r.md5).slice(0,12):null],['代码版本',r.source?String(r.source).slice(0,12):null],['物理 GPU',r.gpu?String(r.gpu).slice(0,12):null],['最近阶段',r.phase],['运行卡 SHA',r.card?String(r.card).slice(0,12):null]];
+ out+='<div class="cut"></div>'+attrs.filter(x=>x[1]).map(([k,v])=>'<div class="el"><span>'+k+'</span><b>'+esc(v)+'</b></div>').join('');
+ const vi=data.views.findIndex(v=>v.scenario===s.id);
+ out+='<div class="bar" style="margin-top:10px">'+btn(vi>=0?'view:'+vi:'tab:guide',(vi>=0?'查看同窗对比':'查看填报步骤')+' '+ico('right'),false,'link')+btn('go:matrix','返回矩阵',false,'link')+'</div></div>';
+ out+='<div class="card mini"><div class="bar"><h3>建议测试顺序</h3><span class="small muted">按局部画质优先</span></div>'+
+ '<div style="margin-top:8px">'+variants.map((v,j)=>'<div class="rankline"><div class="tag">'+v+'</div><div><p>'+desc[v]+'</p><small>'+['先建立可比较的设备细节参照','核对塔轴、细杆与遮挡边界','检查可见区域加权是否稳定','排查少数背景视角拉高均值','检查换视角后能否保留收益'][j]+'</small></div></div>').join('')+'</div></div></aside>';
+ return out;
+}
+function overview(){
+ const k=state.metric,delta=state.mode==='delta',ref=state.ref;
+ const choices=[['abs','实测值'],['official','Δ Inria'],['v1','Δ v1']];
+ const vals=chosenScenes(state.group).flatMap(({i})=>methods.map(m=>Math.abs(diff(i,m,k,ref)||0)));
+ const scale=Math.max(.000001,...vals);
+ let html='<div class="grid"><section class="card" id="matrix"><div class="head bar"><h2>场景矩阵</h2><div class="tools">'+metricSelect()+seg('mode',choices,delta?ref:'abs')+'</div></div><div class="filters">'+groupFilter()+'<small>点击查看详情 · 窄屏可横滑</small></div>';
+ html+='<div class="tablewrap"><table class="matrix"><thead><tr><th>场景</th>'+methods.map(m=>'<th>'+names[m]+(m===ref&&delta?' ◇':'')+'</th>').join('')+'<th>进度</th></tr></thead><tbody>';
+ for(const g of groups){
+  if(state.group!=='all'&&g!==state.group)continue;
+  const set=chosenScenes(g),total=set.reduce((n,o)=>n+methods.filter(m=>ok(o.i,m)).length,0);
+  html+='<tr class="group"><th colspan="8"><span class="stripe" style="--tone:'+colors[groups.indexOf(g)]+'"></span>'+groupName(g)+'<small>'+total+' / '+set.length*6+'</small></th></tr>';
+  for(const {s,i} of set){
+    html+='<tr class="'+(state.index===i?'picked':'')+'"><td>'+btn('cell:'+i+':'+state.method,esc(s.id))+'</td>';
+    for(const m of methods){
+      const r=get(i,m),focus=i===state.index&&m===state.method;
+      let style='',c='state '+r.status,t=r.status==='not_run'?'·':labels[r.status];
+      if(r.status==='ok'){
+        c='';t=number(r[k],k);style='background:#edf3fc;color:#244f82';
+        if(delta){
+          const d=diff(i,m,k,ref),q=d*metrics[k][3];
+          if(m===ref){style='background:#e9eef6;color:#3f5570';t='◇ '+number(r[k],k)}
+          else if(d===null){c='state';t='缺对照';style=''}
+          else{t=number(d,k,true);const bg=q>0?'23,165,124':q<0?'232,102,79':'100,136,181';style='color:'+(q>0?'#00624e':q<0?'#a12b23':'#25476c')+';background:rgba('+bg+','+(.055+.175*Math.min(1,Math.abs(d)/scale))+')'}
+        }
+      }
+      html+='<td><button class="cell '+c+(focus?' selected':'')+'" style="'+style+'" data-do="cell:'+i+':'+m+'" aria-pressed="'+focus+'" aria-label="'+esc(s.id+' '+names[m]+' '+(r.status==='ok'?t:labels[r.status]))+'">'+t+'</button></td>'
+    }
+    html+='<td>'+methods.filter(m=>ok(i,m)).length+' / 6</td></tr>'
+  }
+ }
+ html+='</tbody></table></div><div class="legend"><span>· 未开始</span><span><i style="background:#d6e6fc"></i>已测值</span>';
+ if(delta)html+='<span>◇ 对照实测值</span>'+(metrics[k][3]?'<span class="positive">改善</span><span class="negative">退步</span>':'<span>仅报告差值</span>')+'<span>Δ = 方法 − '+names[ref]+'</span>';
+ html+='<span>方向 '+(metrics[k][3]===1?'越高越好':metrics[k][3]===-1?'越低越好':'需结合画质判断')+'</span></div></section>';
+ return html+detail()+'</div>'
+}
+function comparison(){
+ const k=state.metric,ref=state.ref,cohort=state.fair==='common';
+ let html='<div class="panelstack"><section class="card pad"><div class="bar"><h2>分组配对比较</h2><div class="tools">'+metricSelect()+seg('ref',[['official','Δ Inria'],['v1','Δ v1']],ref)+'</div></div><div class="bar" style="margin-top:14px">'+groupFilter()+seg('fair',[['paired','按版本配对'],['common','仅共同完成']],state.fair)+'</div></section>';
+ html+=help('Δ = 方法 − '+names[ref]+'。'+(metrics[k][3]===-1?'此指标越低越好，负差值表示改善。':metrics[k][3]===1?'此指标越高越好，正差值表示改善。':'此项没有统一优劣方向。')+(cohort?'只统计本组六列都通过的场景。':'每版只用与对照共同通过的场景。覆盖数不同，切换“仅共同完成”再横向比较。'));
+ for(const g of groups){
+   if(state.group!=='all'&&state.group!==g)continue;
+   const full=chosenScenes(g),done=full.filter(o=>methods.every(m=>ok(o.i,m))),pool=cohort?done:full;
+   const cmp=methods.filter(m=>m!==ref).map(m=>{
+     const selected=pool.filter(o=>ok(o.i,m)&&ok(o.i,ref));
+     const vals=selected.map(o=>get(o.i,m)[k]), diffs=selected.map(o=>diff(o.i,m,k,ref)), cn=vals.length;
+     return {m,cn,mean:mean(vals),median:median(vals),refMean:mean(selected.map(o=>get(o.i,ref)[k])),
+       gain:mean(diffs),mid:median(diffs),wins:diffs.filter(v=>v*metrics[k][3]>0).length}
+   });
+   const mx=Math.max(.0000001,...cmp.map(c=>Math.abs(c.gain||0)));
+   let rows='';
+   for(const r of cmp){
+     const swing=(r.gain||0)/mx*50,q=r.gain*metrics[k][3];
+     const strip='<div class="plot"><i style="background:'+(q>0?'#1d9a7c':q<0?'#da675a':'#6890b6')+';left:'+Math.min(50,50+swing)+'%;width:'+Math.abs(swing)+'%"></i></div>';
+     rows+='<tr><td><span class="tag">'+names[r.m]+'</span></td><td>'+r.cn+' / '+full.length+'</td><td>'+number(r.mean)+'</td><td>'+number(r.median)+'</td><td>'+number(r.refMean)+'</td><td class="chart">'+strip+'</td><td class="'+cls(r.gain,k)+'">'+number(r.gain,k,true)+'</td><td class="'+cls(r.mid,k)+'">'+number(r.mid,k,true)+'</td><td>'+(r.cn&&metrics[k][3]?r.wins+' / '+r.cn:'—')+'</td></tr>'
+   }
+   html+='<section class="card"><div class="head bar"><h3>'+groupName(g)+' · '+full.length+' 景</h3><span class="small muted">'+metricLabel()+' &nbsp; / &nbsp; 共同完成 '+done.length+' 景</span></div><div class="tablewrap"><table class="quality"><thead><tr><th>方法</th><th>配对</th><th>均值</th><th>中位数</th><th>对照均值</th><th class="chart">平均差值 · 中线为 0</th><th>Δ 均值</th><th>Δ 中位数</th><th>胜场</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+   if(!cmp.some(c=>c.cn))html+='<p class="legend">当前没有符合条件的配对结果。</p>';else html+='<p class="legend">条长按本组最大绝对差值缩放。每个场景权重相同，持平不计胜场。</p>';
+   html+='</section>'
+ }
+ return html+'</div>'
+}
+function photos(){
+ const list=data.views;
+ let h='<div class="panelstack"><section class="card pad"><div class="bar"><div><h2>同视角画质复核</h2><p class="lead">同一测试图、同一原始像素窗口。左右拖动分界线，检查设备轮廓和细结构。</p></div><span class="badge">'+list.filter(v=>Object.keys(v.pictures).length>=3).length+' / '+list.length+' 个窗口可比较</span></div></section>';
+ if(!list.length)return h+'<section class="card pad">'+empty('尚未归档对照图','先从留出集 GT 固定窗口，再运行汇总命令。CSV 只含数字，图像需使用完整 JSON 快照。','image')+
+ '<div class="dual">'+help('1. 使用 dashboard.py --candidates 列出各场景的留出图，按 GT 固定设备、支架和对照背景。')+help('2. 将窗口坐标写入 review.tsv，在归档渲染大图之前执行 suite.py report。')+'</div><div style="text-align:center;margin:18px 0 9px">'+btn('tab:guide','查看窗口表格式 '+ico('right'),false,'link')+'</div></section></div>';
+ const index=state.view<list.length?state.view:0,v=list[index],imgs=v.pictures;
+ const avail=['gt',...methods].filter(k=>imgs[k]);
+ if(!avail.includes(state.left))state.left=avail.includes('official')?'official':avail[0];
+ if(!avail.includes(state.right)||state.left===state.right)state.right=avail.find(m=>m!=='gt'&&m!==state.left)||avail.find(m=>m!==state.left)||state.left;
+ const choices=avail.map(m=>[m,names[m]]);
+ h+='<section class="card pad"><div class="bar"><div class="tools">'+select('view','固定画质窗口',list.map((w,j)=>[j,w.scenario+' / '+w.label+' · '+w.image]),index)+'</div><div class="tools">';
+ if(avail.length>=2)h+='<span class="muted">左</span>'+select('left','左侧版本',choices,state.left)+btn('swap','⇄')+'<span class="muted">右</span>'+select('right','右侧版本',choices,state.right);
+ h+='</div></div><div class="caption"><span>'+esc(v.image)+'</span><span class="mono">x '+v.rect[0]+' · y '+v.rect[1]+' · '+v.rect[2]+' × '+v.rect[3]+' px</span></div>';
+ if(avail.length<2)return h+empty('等待已验证的渲染结果','窗口已锁定。缺图时请在异常页查看归档提示。','image')+'</section></div>';
+ const link=sceneList.findIndex(s=>s.id===v.scenario),left=state.left,right=state.right;
+ h+='<div class="sides" style="margin-top:12px"><div><div class="stage"><div class="wipe" id="wipe" style="max-width:'+Math.min(1000,Math.max(v.rect[2],380)*2)+'px">'+
+ '<img draggable="false" alt="左侧 '+names[left]+'" src="'+imgs[left]+'"><img class="second" draggable="false" alt="右侧 '+names[right]+'" src="'+imgs[right]+'" style="clip-path:inset(0 0 0 50%)"><div class="divider" style="left:50%"><i>↔</i></div><strong style="left:0">'+names[left]+'</strong><strong style="right:0">'+names[right]+'</strong></div></div>'+
+ '<input class="slider" id="split" type="range" min="0" max="100" value="50" aria-label="对比分界线位置"></div><div class="preview"><div class="bar" style="margin:0 0 9px"><h3>真实图像 · GT</h3><small>无损 PNG</small></div><img alt="相同窗口的 GT" src="'+imgs.gt+'">';
+ h+='<table class="dense" style="margin-top:12px"><thead><tr><th>本场景</th><th class="r">'+names[left]+'</th><th class="r">'+names[right]+'</th></tr></thead><tbody>'+keys.slice(0,4).map(k=>'<tr><td>'+metrics[k][0]+'</td>'+[left,right].map(m=>'<td>'+(m==='gt'?'—':number(get(link,m)[k],k))+'</td>').join('')+'</tr>').join('')+'</tbody></table><p class="small muted" style="margin-top:9px">表中为场景均值，裁剪窗口只用于目视复核。</p></div></div>';
+ h+='<div class="strip">'+avail.map(m=>btn('thumb:'+m,'<img alt="" src="'+imgs[m]+'">'+names[m],m===right)).join('')+'</div><div class="caption"><span>点击缩略图更换右侧画面</span>'+btn('cell:'+link+':'+(right==='gt'?'official':right),'查看运行卡 '+ico('right'),false,'link')+'</div></section>';
+ const findings=data.notes.filter(n=>n.scenario===v.scenario);
+ if(findings.length)h+='<section class="card pad"><h3>场景观察</h3>'+findings.map(n=>'<p class="muteblock"><b>'+esc(n.method)+'</b> · '+esc(n.finding)+' '+esc(n.action)+'</p>').join('')+'</section>';
+ return h+'</div>'
+}
+function bindWipe(){
+ const wipe=$('wipe'),input=$('split');if(!wipe)return;
+ const update=()=>{const x=input.value+'%';wipe.querySelector('.second').style.clipPath='inset(0 0 0 '+x+')';wipe.querySelector('.divider').style.left=x};
+ input.addEventListener('input',update);
+ const drag=e=>{const r=wipe.getBoundingClientRect();input.value=String(Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)));update()};
+ wipe.addEventListener('pointerdown',e=>{wipe.setPointerCapture(e.pointerId);drag(e)});
+ wipe.addEventListener('pointermove',e=>{if(wipe.hasPointerCapture(e.pointerId))drag(e)});
+}
+function records(){
+ let events=[];
+ const q=state.filter;
+ for(const r of data.rows){
+  if(q==='problems'?!issues.includes(r.status):q==='active'?r.status!=='running':q==='waiting'?r.status!=='not_run':q==='all'?false:true)continue;
+  const text=r.notes&&r.notes!=='Missing run card'?r.notes:(r.status==='ok'?'已通过协议检查':r.status==='running'?'进程状态请以服务器日志为准。':'尚无运行记录。');
+  events.push({...r,reason:text})
+ }
+ if(['all','problems'].includes(q)){
+  events.push(...data.alerts.map(a=>({...a,status:'blocked'})));
+  for(const g of groups)for(const m of methods){
+    const pass=chosenScenes(g).filter(o=>ok(o.i,m)).map(o=>get(o.i,m));
+    for(const k of ['gaussians','train_min']){
+      const mid=median(pass.map(r=>r[k]));
+      if(pass.length<2)continue;
+      for(const r of pass)if(r[k]>=2*mid)events.push({...r,status:'ok',reason:metrics[k][0]+' 是同组同版本中位数的 '+(r[k]/mid).toFixed(2)+' 倍。保留结果并核对原因。'})
+    }
+  }
+ }
+ let h='<div class="panelstack"><div class="card"><div class="head bar"><h2>核对清单 · '+events.length+'</h2>'+seg('filter',[['problems','异常与缺项'],['active','运行中'],['waiting','未开始'],['all','全部记录']],q)+'</div>';
+ h+=events.map(e=>'<div class="issue"><b class="mono">'+esc(e.scenario)+' · '+esc(names[e.method])+'</b>'+badge(e.status)+'<p>'+esc(e.reason)+'</p>'+btn('cell:'+sceneList.findIndex(s=>s.id===e.scenario)+':'+e.method,'定位 '+ico('right'),false,'link')+'</div>').join('')||empty('暂无匹配记录','未开始的任务不计入异常。','check');
+ h+='</div><div class="card"><div class="head bar"><h2>复跑与观察</h2><small>来自 observations.tsv</small></div>';
+ h+=data.notes.map(n=>'<div class="issue"><b class="mono">'+esc(n.scenario)+' · '+esc(n.method)+'</b><span class="badge">复跑 '+esc(n.retries)+' 次</span><p>'+esc(n.finding)+' &nbsp; '+esc(n.action)+'</p></div>').join('')||'<p class="legend">尚无记录。将失败原因、复跑次数与视觉观察一起留档。</p>';
+ h+='</div><div class="card"><div class="head bar"><div><h2>三种子复测</h2><p class="lead">只显示 0、1、2 三次齐全的数据，与主表分开。</p></div>'+metricSelect()+'</div>';
+ if(data.triplets.length)h+='<div class="tablewrap"><table><thead><tr><th>场景 · 版本</th>'+['Seed 0','Seed 1','Seed 2','均值','样本标准差'].map(t=>'<th class="r">'+t+'</th>').join('')+'</tr></thead><tbody>'+data.triplets.map(t=>{const a=t.values[state.metric],mu=mean(a),sd=Math.sqrt(a.reduce((s,v)=>s+(v-mu)**2,0)/2);return '<tr><td>'+esc(t.scenario)+' · '+esc(names[t.method])+'</td>'+[...a,mu,sd].map(x=>'<td>'+number(x)+'</td>').join('')+'</tr>'}).join('')+'</tbody></table></div>';
+ else h+='<p class="legend">暂无完整三种子组。复测结果写入 repeats.csv。</p>';
+ h+='</div><div class="card"><div class="head"><h2>模式 B · Stage1 校验</h2><p class="lead">仅替换预处理，保持官方 3DGS。结果不进入主表或版本排名。</p></div>';
+ if(data.checks.length)h+='<div class="tablewrap"><table><thead><tr><th>场景 · 方法</th>'+['状态','注册率','稀疏点','重投影 px','SfM min','GPS m','Δ ROI dB','说明'].map(x=>'<th class="r">'+x+'</th>').join('')+'</tr></thead><tbody>'+data.checks.map(b=>'<tr><td>'+esc(b.scenario)+' · '+esc(b.method)+'</td><td>'+badge(b.status)+'</td>'+['reg_rate','sparse_points','reproj_px','sfm_min','gps_residual_m','roi_change'].map(k=>'<td>'+(Number.isFinite(b[k])?k==='reg_rate'?(100*b[k]).toFixed(1)+'%':k==='sparse_points'?b[k]:number(b[k],'roi_psnr',k==='roi_change'):'—')+'</td>').join('')+'<td class="txt">'+esc(b.notes)+'</td></tr>').join('')+'</tbody></table></div>';
+ else h+='<p class="legend">五个版本只改变 Stage2。如有独立 Stage1 对照，请另填 modeB.csv。</p>';
+ return h+'</div></div>'
+}
+function guide(){
+ return '<div class="panelstack"><section class="card pad"><div class="bar"><div><h2>一次填报，同时更新表格和看板</h2><p class="lead">当前是本地快照。重新生成后请刷新页面，或导入新的 index.json。</p></div>'+btn('download:json',ico('down')+'导出当前 JSON')+'</div></section>'+
+ '<div class="guide"><section class="card"><h3><span class="n">01</span>开跑前冻结 16 个场景</h3><p>先确认 4 个塔站、6 个屋顶站和 6 个海外站的实际目录，设置好 $P、$RUN 和 $W。各版共享同一份留出划分。先验证 tower1、tower3 的官方结果。</p><code class="cmd">"$P" -B suite.py freeze --root "$RUN" --scenarios "$W/scenarios.tsv"\n"$P" -B dashboard.py --candidates "$RUN"</code><p>完整训练命令见随包 BENCH16.md 与 AGENT_PROMPT.md。</p></section>'+
+ '<section class="card"><h3><span class="n">02</span>在 GT 上锁定观察窗口</h3><p>从 review_candidates.tsv 选择留出图。在 $RUN/review.tsv 中用制表符填写以下列。x、y 是半分辨率图的左上角坐标，w、h 各不超过 768 px。先看 GT 定窗，模型间共用。</p><code class="cmd">scenario   image   label   x   y   w   h</code><p>第一次汇总锁定坐标。窗口不参与训练或计算正式 ROI 分数。未指定窗口时，仅汇总数值。</p></section>'+
+ '<section class="card"><h3><span class="n">03</span>每个任务完成后核对</h3><p>以 run_one.py 创建的运行卡为准。先按外部评测器真实输出确认七个字段，缺少 MASK 或 ROI 时保留待补状态。$S 和 $METHOD 指当前场景与方法。</p><code class="cmd">"$P" -B finish.py --root "$RUN" --scenario "$S" --method "$METHOD" --fields "$W/fields.json"\n"$P" -B suite.py report --root "$RUN"</code><p>第一条会自动汇总。失败或重连时也可单独执行第二条。先核对裁剪与记录，再归档大图和 PLY。不要把失败改成零分。</p></section>'+
+ '<section class="card"><h3><span class="n">04</span>带走完整结果</h3><p>运行目录下的 index.html 双击即可查看，index.json 用于更新已经打开的看板。results/results.csv 和 report_draft.md 供复核。完整快照含局部图像时只在允许的范围内传递。</p><code class="cmd">"$P" -B dashboard.py --csv "$RUN/results/results.csv" --out "$W/numbers.html"</code><p>数值模式只导入主协议表，不能恢复裁剪图或证明运行卡一致性。导入覆盖当前页面显示，不修改原始文件。可点击“保存 HTML”另存离线快照。</p></section></div>'+
+ help('判读顺序建议为 ROI-SSIM、ROI-LPIPS、ROI-PSNR、MASK-PSNR，再核对相同设备窗口。留意细线连贯性、重影和遮挡。全图单独列出，高斯数和 dilution 没有统一优劣方向。')+'</div>'
+}
+function paint(){
+ $('tabs').innerHTML=nav.map(([k,l,i],j)=>btn('tab:'+k,ico(i)+'<span class="wide">'+l+'</span><span class="short">'+['总览','分组','画质','异常','填报'][j]+'</span>',state.tab===k)).join('');
+ const old=document.querySelector('.matrix')?.parentElement.scrollLeft||0;
+ $('workspace').innerHTML=({overview,compare:comparison,photos,records,guide})[state.tab]();
+ const table=document.querySelector('.matrix');if(table)table.parentElement.scrollLeft=old;
+ bindWipe()
+}
+function tell(text){$('notice').textContent=text;$('notice').hidden=false;clearTimeout(tell.timer);tell.timer=setTimeout(()=>$('notice').hidden=true,3500)}
+function problem(e){$('error').textContent='未更改当前快照。'+(e?.message||String(e));$('error').hidden=false;$('error').scrollIntoView({block:'center'})}
+function save(name,content,type){
+ const url=URL.createObjectURL(new Blob([content],{type}));
+ const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),10000)
+}
+function serializeHTML(){
+ const doc=document.documentElement.cloneNode(true);
+ for(const id of ['workspace','error','notice','tabs','progress','tower','meta'])doc.querySelector('#'+id).replaceChildren();
+ for(const id of ['error','notice'])doc.querySelector('#'+id).hidden=true;
+ doc.querySelector('#experiment-data').textContent=JSON.stringify(data).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
+ return '<!doctype html>\n'+doc.outerHTML
+}
+function exportName(){return 'LeGS-16-'+countStatus('ok')+'of96-'+new Date().toISOString().slice(0,10)}
+function jump(id){requestAnimationFrame(()=>$(id)?.scrollIntoView({block:'start'}))}
+document.addEventListener('click',e=>{
+ const item=e.target.closest('[data-do]');if(!item)return;
+ const [action,key,method]=item.dataset.do.split(':');
+ let target='',up=false;
+ switch(action){
+  case 'tab':state.tab=key;up=true;break;
+  case 'metric':state.metric=key;break;
+  case 'group':
+    state.group=key;
+    if(key!=='all'&&sceneList[state.index].group!==key)state.index=sceneList.findIndex(s=>s.group===key);
+    break;
+  case 'filter':state.filter=key;break;
+  case 'fair':state.fair=key;break;
+  case 'ref':state.ref=key;break;
+  case 'mode':if(key!=='abs')state.ref=key;state.mode=key==='abs'?'abs':'delta';break;
+  case 'cell':
+    if(state.tab!=='overview')up=true;
+    state.index=Number(key);state.method=method;state.tab='overview';
+    if(state.group!=='all'&&state.group!==sceneList[state.index].group)state.group='all';
+    if(innerWidth<=1010){target='details';up=false}
+    break;
+  case 'go':jump(key);return;
+  case 'view':state.tab='photos';state.view=Number(key);state.left='official';state.right=state.method==='official'?'v1':state.method;up=true;break;
+  case 'thumb':
+   if(key===state.left)state.left=state.right;
+   state.right=key;break;
+  case 'swap':[state.left,state.right]=[state.right,state.left];break;
+  case 'download':save(exportName()+'.json',JSON.stringify(data),'application/json');return;
+  default:return
+ }
+ paint();
+ if(target)jump(target);else if(up)window.scrollTo(0,0);
+ else if(e.detail===0){const found=Array.from(document.querySelectorAll('[data-do]')).find(b=>b.dataset.do===item.dataset.do);found?.focus({preventScroll:true})}
+});
+document.addEventListener('change',e=>{
+ const el=e.target,k=el.dataset.pick;if(!k)return;
+ if(k==='view')state.view=Number(el.value);
+ else if(k==='left'||k==='right'){
+  const other=k==='left'?'right':'left';
+  if(state[other]===el.value)state[other]=state[k];
+  state[k]=el.value
+ }else state[k]=el.value;
+ paint();document.querySelector('[data-pick="'+k+'"]')?.focus({preventScroll:true});
+});
+async function readFile(file){
+ if(!file)return;
+ try{
+  requireThat(file.size<120*1024*1024,'单个快照应小于 120 MiB。');
+  const text=(await file.text()).replace(/^\uFEFF/,'');
+  const obj=file.name.toLowerCase().endsWith('.csv')?parseCSV(text):JSON.parse(text);
+  const prev=data;
+  try{adopt(obj)}catch(err){if(data!==prev)adopt(prev);throw err}
+  window.scrollTo(0,0);tell('已载入 '+countStatus('ok')+' 项已验证结果。用“保存 HTML”保留此次快照。')
+ }catch(err){problem(err)}
+}
+$('importBtn').innerHTML=ico('upload')+'导入快照';
+$('saveBtn').innerHTML=ico('down')+'保存 HTML';
+$('importBtn').onclick=()=>$('file').click();
+$('saveBtn').onclick=()=>save(exportName()+'.html',serializeHTML(),'text/html;charset=utf-8');
+$('file').onchange=e=>{readFile(e.target.files[0]);e.target.value=''};
+window.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault()});
+window.addEventListener('drop',e=>{if(e.dataTransfer?.files.length){e.preventDefault();readFile(e.dataTransfer.files[0])}});
+$('tower').innerHTML=tower();
+try{const payload=JSON.parse($('experiment-data').textContent);adopt(Object.keys(payload).length?payload:blank())}
+catch(err){adopt(blank());problem(err)}
+</script>
+</body>
+</html>

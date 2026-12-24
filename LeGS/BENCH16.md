@@ -1,5 +1,7 @@
 # 16 场景基准接入
 
+请同时阅读 [看板与数据归档](DASHBOARD.md)。每景的官方基线与五版完成后都用 `finish.py` 触发同一份报告的更新。
+
 ## 比较对象和边界
 
 **模式 A 是主任务。** 每个场景固定同一份只读 Stage1、同一套训练与测试图、同一套评价区域。先用 `--method official` 直接执行指定官方工程的训练、渲染与全图评价，再依次评测 v1、v4、v2、v3、v5。主种子共 16 个官方基线和 80 个方法任务。关闭所有 ROI 代码后仍使用 LeGS 会保留其学习策略，不能充当官方基线。本项目的官方分支完全绕开 LeGS。
@@ -81,7 +83,7 @@ COMMON=(--manifest "$META" --official "$OFF" --roi-project "$ROI" --roi-photos "
 在第一份官方输出上检查 JSON 的真实字段。将 [fields.example.json](examples/fields.example.json) 复制到 `$W/fields.json` 并按实际结构修改。每项指向模型目录内的相对文件和 JSON Pointer，例为 `results.json#/ours_30000/PSNR`。模板的 ROI 和掩码字段只是示例。若语义评估独立运行，使用团队指定的 U-Net 与预处理生成每个模型的结果，并将文件路径写进映射。不要猜测字段、复用别的模型的掩码分数或编造缺失值。收集程序要求七个不同字段和有效的效率记录。
 
 ```bash
-"$P" -B collect.py --run "$REF" --fields "$W/fields.json"
+"$P" -B finish.py --root "$RUN" --scenario "$S" --method official --fields "$W/fields.json"
 ```
 
 先在 tower1、tower3 跑通官方 30k 和完整评价，确认量级正确，再完成其余官方基线。切换场景时重设 `S`、`META`、`REF`、`PHOTO` 和 `COMMON`。确认相同场景、种子和清单的基线为 `ok` 后再执行各版本。
@@ -90,7 +92,7 @@ COMMON=(--manifest "$META" --official "$OFF" --roi-project "$ROI" --roi-photos "
 export METHOD=v1
 export OUT="$RUN/modeA/$METHOD/$S"
 "$P" -B run_one.py "${COMMON[@]}" --method "$METHOD" --baseline "$REF" --out "$OUT"
-"$P" -B collect.py --run "$OUT" --fields "$W/fields.json"
+"$P" -B finish.py --root "$RUN" --scenario "$S" --method "$METHOD" --fields "$W/fields.json"
 ```
 
 按 v1、v4、v2、v3、v5 顺序，各版本先本地十景，再海外六景。不得让第一次官方检查通过前的试跑进入主表。运行器不会自动重试或删除模型。磁盘紧张时在审核和归档已完成的产物后再继续。
@@ -101,6 +103,7 @@ export OUT="$RUN/modeA/$METHOD/$S"
 "$P" -B suite.py report --root "$RUN"
 ```
 
+- `index.html` 直接双击查看，`index.json` 可在页面中导入。两者包含相同的冻结结果和已经归档的裁剪图。
 - `results/results.csv` 使用固定 29 列，保留 96 行，包括尚未运行、输入阻塞、执行失败、待补指标和校验失败。Stage1 专属指标在模式 A 留空。
 - `results/report_draft.md` 提供分组均值、中位数、逐场景配对差值、组内平均和中位差、胜场和异常清单。每景权重相同。LPIPS 越低越好。dilution 为 ROI-PSNR 减全图 PSNR，不宜脱离全图和 ROI 的绝对值解释。
 - `run_card.json` 记录实际 argv、工作目录、版本或源码哈希、GPU、超参、时间、显存、点数、输出位置和证据。显存采用 nvidia-smi 每 250 毫秒采样的训练进程峰值，可能漏掉瞬态峰值。跨方法渲染耗时是渲染脚本墙钟时间除以帧数，包含加载与 PNG 写入。LeGS 另记逐帧同步渲染时间与 Torch 峰值，两个口径不能混用。
