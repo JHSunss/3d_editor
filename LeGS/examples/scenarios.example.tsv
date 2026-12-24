@@ -1,0 +1,17 @@
+scenario	group	photos	stage1	flights
+tower1	tower	/read-only/originals/tower1	/read-only/stage1/tower1	/workspace/flights/tower1.csv
+tower2	tower	/read-only/originals/tower2	/read-only/stage1/tower2	/workspace/flights/tower2.csv
+tower3	tower	/read-only/originals/tower3	/read-only/stage1/tower3	/workspace/flights/tower3.csv
+tower4	tower	/read-only/originals/tower4	/read-only/stage1/tower4	/workspace/flights/tower4.csv
+roof1	roof	/read-only/originals/roof1	/read-only/stage1/roof1	/workspace/flights/roof1.csv
+roof2	roof	/read-only/originals/roof2	/read-only/stage1/roof2	/workspace/flights/roof2.csv
+roof3	roof	/read-only/originals/roof3	/read-only/stage1/roof3	/workspace/flights/roof3.csv
+roof4	roof	/read-only/originals/roof4	/read-only/stage1/roof4	/workspace/flights/roof4.csv
+roof5	roof	/read-only/originals/roof5	/read-only/stage1/roof5	/workspace/flights/roof5.csv
+roof6	roof	/read-only/originals/roof6	/read-only/stage1/roof6	/workspace/flights/roof6.csv
+overseas1	overseas	/read-only/originals/overseas1	/read-only/stage1/overseas1	/workspace/flights/overseas1.csv
+overseas2	overseas	/read-only/originals/overseas2	/read-only/stage1/overseas2	/workspace/flights/overseas2.csv
+overseas3	overseas	/read-only/originals/overseas3	/read-only/stage1/overseas3	/workspace/flights/overseas3.csv
+overseas4	overseas	/read-only/originals/overseas4	/read-only/stage1/overseas4	/workspace/flights/overseas4.csv
+overseas5	overseas	/read-only/originals/overseas5	/read-only/stage1/overseas5	/workspace/flights/overseas5.csv
+overseas6	overseas	/read-only/originals/overseas6	/read-only/stage1/overseas6	/workspace/flights/overseas6.csv

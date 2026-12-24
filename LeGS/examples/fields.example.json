@@ -1,0 +1,9 @@
+{
+  "psnr": "results.json#/ours_30000/PSNR",
+  "ssim": "results.json#/ours_30000/SSIM",
+  "lpips": "results.json#/ours_30000/LPIPS",
+  "roi_psnr": "roi_metrics_result.json#/roi_psnr",
+  "roi_ssim": "roi_metrics_result.json#/roi_ssim",
+  "roi_lpips": "roi_metrics_result.json#/roi_lpips",
+  "mask_psnr": "mask_metrics_result.json#/mask_psnr"
+}

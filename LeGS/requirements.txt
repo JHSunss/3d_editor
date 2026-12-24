@@ -1,0 +1,8 @@
+# Prepare a matching CUDA build of torch + torchvision separately.
+numpy>=1.23
+Pillow>=9.3
+plyfile>=1.0
+tqdm>=4.60
+ninja
+wheel
+setuptools
