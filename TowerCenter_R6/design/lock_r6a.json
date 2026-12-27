@@ -1,0 +1,38 @@
+{
+ "batch": "r6a",
+ "utc": "2026-12-27T10:42:48.299098+00:00",
+ "parts": [
+  "old",
+  "test"
+ ],
+ "hash": {
+  "src/matcher6.py": "729f151334c1bbc052ad3f54cc5e38ea3e627967654ce5b67cf46f0d10d9058e",
+  "src/profiles6.py": "0ca4d33ea0f8092df990913319f934ef3ff2b530ce3804433dea94b66afecd9a",
+  "src/motion6.py": "274270dcc20eff4a787d53451abedd1dd88cd18c3e018180566ef3946551a231",
+  "src/optics6.py": "c2bd7f0473b94fc7825700b3b06604e7f055d3d8a55f59f776ab675442b53186",
+  "src/register6.py": "5473ce7570da3b627f64e58ca42ee1fe6d78d5524e307884b53e72d63f14009e",
+  "src/exposure6.py": "6883decb7f9ce38b87ab1d4a859177b04374f5153e6d840874aa12f8a61c5adc",
+  "src/gate6.py": "4edf391936cc82f0eecde5181b7eac413439c7247daff059d52807b78350507d",
+  "src/final6.py": "11080ba1e5e3b4634dbb8eb98855ed3c49a3a9adeff1c5d1b5879cbcbe49f0bc",
+  "reference/joint5.py": "1aab648a413c46daa67d6520f9269f5c6e4cbbc10cf40524c6a28a710734fe09",
+  "reference/vision5.py": "0988b15e0a152679be2a23f2db9c8d1068a78a12165cd8f306b1f67257419df8",
+  "reference/rim.py": "42559903973ab2a2b40f51d8ba53f96dcb7ac8e68b3f4489af215579f1c4876a",
+  "reference/r5model.py": "4037fecec96908d52d910bda9e183323345204da901ba0733893262407d0e280",
+  "src/base6.py": "e894380a6d6777fd6bebaa8f73f4eea66df60e288cbe6d664c79725db07fea16",
+  "src/lock6.py": "94c46b18fc26949c70d53779d903e97df2085c0dfe4647a7e6fd53afa228fecc",
+  "src/corpus6.py": "9b529f08227f98cd6988f59eb6c55941f9541aec9ac3f0622ab5bf9b5b90552b",
+  "src/jobs6.py": "990b5b6fd150a6c839885cd6bbd98716f85f24f462ebac0c8d2b9b4856510e89",
+  "src/score6.py": "7152588a765dd1a58c8cdd8dd1bb4c08e4694b69f3c8e2d74dabe0cb6e8a037b",
+  "design/old.json": "7cae32ba2be11d9d25b51492da98fc15a61329f273242c61953c966b655d0372",
+  "design/test.json": "c80dee04eb242f2be67e660b5185ef6a1b8fe5a8d9fbbc039c861c5cc0cd6304",
+  "design/test_aux.json": "a374455256cd1919a80213ad343071f090152c5a26f4951cec87fa497d794394",
+  "design/old_aux.json": "5d531dde9b7cac47c2ee94515fb1d549a55087f747c59e6119ec056f7fad16b0"
+ },
+ "design": "Original R5 poses are for development and regression. Only new random poses in the designated test batch are fresh. No learning or model IDs in image matching. No realized drift provided.",
+ "primary": "2 m vertical change, 15 cm hidden lateral motion. A success is an accepted horizontal estimate within 0.50 m. No increase in the number of wrong acceptances is not enough: the target count is zero. R6 hits must be at least R5 hits in each of BIM and GS, with the same clicks. 5 m is evaluated in parallel.",
+ "secondary": "Per-arm results, 10/25 cm thresholds, and all starts including missing candidates. At 2 per cell: additional 5/30 cm motion, exposure +16% and +6 or -16% and -6 on the second frame at 15 cm plus JPEG 82, as well as invalid second observations under 2 m. Frozen thresholds throughout.",
+ "inputs": "Two static nadir frames, selected unmodified polygon, intrinsics, signed positive rise. No true tower distance, tower type, tower dimensions, actual lateral shift or GNSS.",
+ "primary_rejection": "No motion, weak flow, inconsistent exposure, geometry or motion sensitivity, weak appearance, a competitive peak outside 30 cm separation, cue/edge instability, insufficient coverage, weak normal derivative.",
+ "control": "Duplicated first frame, unrelated view from the same site, or a second image with the tower region removed. These negative controls have a separate denominator and cannot count as positioning successes.",
+ "scene_warning": "Only two structures, two GS versions of BlockR. Rendered, static, precisely rectified. Simulated first click. These conditions cannot establish a population safety guarantee."
+}

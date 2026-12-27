@@ -1,0 +1,5 @@
+{
+ "batch": "r6a", "new": "test", "old": "old",
+ "main": "15 cm unobserved horizontal translation, 2 m known rise; 5 m reference.",
+ "purpose": "Local numerical tests on two BIM towers and two representations of one reconstructed site. Not an aircraft API."
+}

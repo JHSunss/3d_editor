@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>R6 · 双高度塔心定位</title>
+<style>@@CSS@@</style></head>
+<body>
+<header><div class="wrap">
+<div class="bar brand"><div><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13V3H13M21 3H31V13M31 21V31H21M13 31H3V21"/><circle cx="17" cy="17" r="8"/><path d="M17 4V14M17 20V30M4 17H14M20 17H30"/></svg>塔站采集研究　/　R6</div>
+<nav><a href="#start">实验结果</a><a href="#frames">尺度回放</a><a href="#stress">横移与曝光</a><a href="#confidence">置信度</a><a href="#method">实验边界</a></nav></div>
+<h1>双高度定位能否消除超差误判？</h1>
+<p>一张首帧，只选一次围框。两张图同时估计横移与尺度，计算塔心相对首帧的位置。以 2 米高差为主，5 米为对照。</p>
+</div></header>
+<main class="wrap">
+<section id="start">
+ <div class="bar filters">
+  <div class="tabs" id="batch" role="group" aria-label="机位批次"><button data-id="fresh">新机位验证</button><button data-id="old">R5 旧图回归</button></div>
+  <div class="tabs" id="dz" role="group" aria-label="垂直高差"><button data-id="2">2 米主测</button><button data-id="5">5 米对照</button></div>
+  <div class="tabs" id="den" role="group" aria-label="分母"><button data-id="selected">已正确选框</button><button data-id="all">含首帧缺框</button></div>
+ </div>
+ <p id="scope" class="hint"></p>
+ <div id="kpis" class="kpis" aria-live="polite"></div>
+ <div class="callout" id="headline"></div>
+ <article>
+  <div class="bar"><h2>同一组图像，两个版本</h2><span class="unit">固定横移 15 cm　·　水平误差 ≤ 50 cm</span></div>
+  <div class="scroll" id="mainTable"></div>
+  <div class="tabs group" id="view" role="group" aria-label="查看分组"><button data-id="all">合计</button><button data-id="bim">两座 BIM</button><button data-id="gs">两份 3DGS</button><button data-id="b">BlockR BIM</button><button data-id="f">5406 BIM</button><button data-id="v">LeGS v1</button><button data-id="t">TP1</button></div>
+  <div id="paired" class="pair"></div>
+  <p id="pairText" class="hint"></p>
+ </article>
+ <p class="hint below">“超差”指算法确认的水平位置偏差超过 50 厘米。拒判计入失败。P90 和最大偏差按已接受结果统计，含超差点。两份 3DGS 都来自 BlockR。</p>
+</section>
+<section id="frames">
+ <h2>看清尺度怎样影响定位</h2>
+ <p class="hint">回放样本独立于页面上方的筛选。按原始机位重放，青色为参考塔心，金色为候选与估计。可切换 R5 和 R6，或拖动下方的尺度滑块。</p>
+ <article>
+  <div class="bar"><select aria-label="回放样本" id="sample"></select><div class="line"><button id="prev" aria-label="上一个样本">←</button><span id="index"></span><button id="next" aria-label="下一个样本">→</button></div></div>
+  <p id="frameInfo" class="hint below"></p>
+  <div class="frameGrid">
+   <div class="imageBox"><div class="bar"><b>首帧　/　唯一一次选择</b><span id="firstText"></span></div><canvas id="first" width="1152" height="648" aria-label="首帧原始候选"></canvas></div>
+   <div class="imageBox"><div class="bar"><b id="secondTitle">第二帧</b><span id="secondText"></span></div><canvas id="second" width="1152" height="648" aria-label="第二帧的尺度与横移匹配"></canvas></div>
+  </div>
+  <div class="bar">
+    <div class="tabs" id="algo"><button data-id="r6">R6 匹配</button><button data-id="r5">R5 匹配</button><button data-id="truth">参考位置</button></div>
+    <div class="line"><label><input type="checkbox" id="truth" checked>参考塔心</label><label><input type="checkbox" id="lines" checked>围框</label>
+    <div class="tabs" id="zoom"><button data-id="close">局部</button><button data-id="full">全图</button></div></div>
+  </div>
+  <div id="frameResult" class="scroll"></div>
+  <div class="experiment">
+   <div class="bar"><h3>缩放比 k 与 R6 匹配得分</h3><div class="line small"><span><i class="dot green"></i>R6</span><span><i class="dot ochre"></i>R5</span><span><i class="dot navy"></i>当前试算</span></div></div>
+   <svg id="curve" viewBox="0 0 1000 154" preserveAspectRatio="none" role="img" aria-label="R6 评分曲线"></svg>
+   <input type="range" min=".11" max=".989" step=".0001" value=".8" id="ratio" aria-label="试算第二帧与首帧的线尺度比">
+   <div id="trial" aria-live="polite"></div>
+   <p class="hint">滑动时横移固定为 R6 的估计值，曲线仅显示 R6 的评分，R5 标记只指出旧尺度。点击上方版本可恢复原匹配。参考位置只用于评分和回放。</p>
+  </div>
+  <div class="callout" id="gate"></div>
+ </article>
+</section>
+<section id="stress">
+ <div class="bar"><h2>横移量与亮度变化</h2><button class="back">回到筛选</button></div>
+ <p class="hint" id="stressLabel"></p>
+ <article>
+  <div id="pressure" class="scroll"></div>
+  <p class="hint">每个高度与偏移组合另取 2 个机位。亮度测试复用横移 15 厘米的图像，第二帧额外增亮或压暗后再压缩。子集与主测重叠，不合并分母。</p>
+  <h3>相对高差读数有偏差时</h3>
+  <div class="scroll" id="bias"></div>
+  <p class="hint">上表为所选批次四组合计。保持图像匹配与是否确认不变，只改变读入的两帧高差。±10 厘米在 2 米高差中占 5%，在 5 米高差中占 2%。</p>
+ </article>
+</section>
+<section id="confidence">
+ <div class="bar"><h2>尺度改进和拒判分别贡献多少</h2><button class="back">回到筛选</button></div>
+ <article>
+  <p class="hint" id="evidenceLabel"></p><div class="scroll" id="steps"></div>
+  <p class="hint">单窄带版本使用 R6 估出的横移，配合原有一维灰度匹配与原判据。关闭拒判时，只要能形成 R6 尺度候选就计为返回。未形成结果仍属失败。</p>
+  <p class="callout" id="gateImpact"></p>
+  <h3>没有可用第二帧时　/　2 米主测的负对照</h3>
+  <div class="scroll" id="negative"></div>
+  <p class="hint">只测是否错误输出位置。重复首帧、同站无关图像和遮挡整个围框是三种人为构造的无效输入，与正常图像的超差统计分开。</p>
+ </article>
+</section>
+<section id="method">
+ <h2>验证边界</h2>
+ <article>
+  <div class="three">
+   <div><span class="num">01</span><h3>全图估计横移</h3><p>静态场景在两次平移观测中有共同的缩放中心。跟踪分布在画面各处的角点，排除不一致的光流。用对应点校正亮度，不需要已知地面高度。</p></div>
+   <div><span class="num">02</span><h3>多条边共同验证</h3><p>对每个候选尺度重新投影首帧围框，融合亮度差、边缘方向、局部对比度和角点。高差为 Δz，首帧相机到目标平面的距离估计为 Δz × k / (1 − k)。</p></div>
+   <div><span class="num">03</span><h3>按位置歧义拒判</h3><p>检查多个匹配线索是否一致、去掉一条边是否稳定，并与可能令位置相差超过 30 厘米的竞争尺度比较。匹配分是筛选依据，不代表已校准的成功概率。</p></div>
+  </div>
+  <ol>
+   <li>新机位和旧图各含 216 个姿态，在四组模型上分别成像。每批为 864 张首图。两个 3DGS 模型及 BlockR BIM 来自同一座塔，5406 BIM 为另一座。未新增塔型。</li>
+   <li>首帧沿用 R5 的 5 个候选与模拟选框规则。取首个同形、可见且角点均方根误差不超过 20 厘米的框，不修正中心。真值用于渲染、模拟正确选择和评分，不作为匹配输入。</li>
+   <li>假设相机正俯，内参准确，方向不变，能测量相对高差。未输入绝对塔高、钢梁尺寸、实际水平位移或站点标签。结果是首帧局部坐标，不包含 GNSS 绝对误差。</li>
+   <li>旧图参与算法开发，新机位在规则固定后计分。没有实测飞手选择、手机性能、风、姿态变化或现场安全性。样本内零误判不能保证新站点的误判概率为零。</li>
+  </ol>
+ </article>
+</section>
+</main><footer class="wrap">塔站采集研究　/　R6　·　数据、图像与图表均已内嵌</footer>
+<script>const db=@@DATA@@;
+@@JS@@
+</script></body></html>
