@@ -1,0 +1,17 @@
+{
+ "utc": "2026-12-27T14:38:43.895668+00:00",
+ "sources": {
+  "src/native8.py": "87dd6a4ced3a346305a88a099fc88a6024a44733822576adc679fb672303f472",
+  "src/planning8.py": "48744c7ea237c005f905ac8703c21acd07892c71839422df2cd9bd9b258cd6cb",
+  "src/layouts8.cjs": "c65d9710f9fa76f3f9f4800d2b3ff6e5c454c1544d09023666b4fac3a8c3fb85",
+  "src/base8.py": "bd18c4e3fe853815649429577f1fd1387ee3d95e61f9dba8649faaf146b8223e",
+  "design/capture.json": "be8a104dcb1de41532477202a96b6c92291decd759bcf8ddb229fa64a05a2efe",
+  "design/layouts.json": "ad357abdc4ed021fffff6a2c1ac93da2fe20a1dd4e0a6e3e59b824cac930fb5c",
+  "design/turn.json": "1ec8ae126e0e647c4112a88104fd1a6d3229f567a2f12bff51f0f31cf3bb2719",
+  "design/transfer.json": "9747d46426f76f45389153cb9d9a30358f686536942ca6e6f8e99236a19c76d7"
+ },
+ "extra": {
+  "geometry_helper": "2f32756ecbd54ab2f23e095f3010365e2b4a09559b1b336a1bb86f1a7f456563"
+ },
+ "experiment": "Native views are sealed until the policy and tilt-compensation method are fixed. The same 36 height and offset cells as R7 are used to sample a different draw of camera poses. Real data and phone results are unavailable."
+}

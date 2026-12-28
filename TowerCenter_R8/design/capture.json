@@ -1,0 +1,13 @@
+{
+ "utc": "2026-12-27T14:28:09.401414+00:00",
+ "sources": {
+  "src/scenes8.py": "fbc5fa8518a481ad3d0165cb865bb48c85d9bcd02a4bf560c2ef1df3c168ebd6",
+  "src/base8.py": "bd18c4e3fe853815649429577f1fd1387ee3d95e61f9dba8649faaf146b8223e",
+  "design/main.json": "0c93fb83c9eae1ec3adee721af487f2f15849dc8fd7a83a9df47b6252b5e5c46",
+  "design/border.json": "b733df79d0f22d234b2b94b2c84e7043818682055113c253cc07ff8713976509",
+  "design/blank.json": "6ab89be0d9ed0fd3f58973ad697cfdd290ac22cc04906cfdd94240ef71fbe0b6",
+  "design/geometry.json": "786cac29b8d40dc13dacaf10410f9541d6bd89a401e06d9dc0d66606864b7c3e"
+ },
+ "purpose": "R8 compares received clicks and full displayed menus to unaltered R7. No scoring the sealed main or stress trials before final policy lock. New poses on repeated assets; development uses R7 cases.",
+ "modes": "Main 216 poses x 4, nominal +2m with 15cm drift. Same first frame reused at +5m. Tag 12 is +2m and a new 1.5-34cm xy drift. Border 72 times 4. Blank 36 times 4 with the target outside both images. Above-plane heights or horizontal translations not given to estimator."
+}

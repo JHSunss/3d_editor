@@ -1,0 +1,18 @@
+{
+ "version": "r8-b",
+ "utc": "2026-12-27T15:38:44.163705+00:00",
+ "sources": {
+  "design/policy8.json": "f06d61e69f1456b5711701257eaefddf0ce117b27531c2386f5126c65a03ccc7",
+  "design/repeat8.json": "cab445cf784cf3ff3fb85d388324f9cfafab8b7dafbc71efa447dc734639d36c",
+  "src/consensus8.py": "967a811e8e4ab97bbc96d6c7117385420fa335bed448a682f35af0a79a586e5e",
+  "src/repeat8.py": "ef2cd986d137477ef5ac23a53a57de501f7d9f02efa5ab8c24aa55ac958c2a71",
+  "src/lockb8.py": "9e8f21d3fbba81ab7cb624b28bf98f799a43551b99852f12a4faabab602191fb",
+  "src/review8.py": "e3d58f0488db7b6b249acf671e26d805071cf6775054ca88e2c89412d3bf5118",
+  "src/attitude8.py": "2958aefa6186fbb9a1eeaf053c4d26a1f6874c77922a275f58e8f2c057591c3d",
+  "src/tables8.py": "a58dfe1daf70b75eb448fe6fc43f0925a1d3bcee5da3fa384c861e556b629cfb",
+  "src/cross8.py": "b2f4f27e14ae2e22e2ed00f9a0d571d3429777272e06977251945084c0aeb01a"
+ },
+ "reason": "R8-A showed one risky option on f z8107 and one on V8-T4-22 u1. In both, an unsupported small foreground hypothesis defeated two independently measured primary candidates. Their reuse is diagnostic only.",
+ "test": "216 additional sealed poses, 864 exposures pairs across four renderings with +2m vertical and unknown .15m horizontal. Scores for R7, A, B on the same starts. No new estimators or menu thresholds, just prefer an independently supported scale over a higher isolated one. Primary endpoint is risk and all-start hit difference relative to R7, A vs B reported separately. Other cohorts are supplementary and are never pooled as independent sites.",
+ "rule": "Distinct low/high first detections with individual evidence, same type, opposite-view fit <=.15, measured centre discrepancy <=.12 m, log contraction dissimilarity <=.03, polygon displacement <=.20 m. Ignore scales exceeding this consensus divided by .94 only in the absence of another mutually supported higher scale. No substitution of reference coordinates."
+}
