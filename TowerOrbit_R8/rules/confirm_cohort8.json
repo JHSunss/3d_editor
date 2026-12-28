@@ -1,0 +1,21 @@
+{
+  "code": "1bf4d379c234f6ad0c4bbace649aec96848989992c3e7a746bdf7007b2d3f006",
+  "groups": [
+    {
+      "key": "confirm8",
+      "hash": "fda5c47ce9dc2de28bf836a3e63fb9fa050a4d6d8430f52850c02c5320d90e08",
+      "seed": 8157167,
+      "baseSeed": 602540011,
+      "layouts": 80,
+      "budget": 2048,
+      "rejected": [],
+      "poses": 3,
+      "roofs": {
+        "none": 28,
+        "some": 32,
+        "all": 20
+      }
+    }
+  ],
+  "scope": "Confirmation of the additive low-branch replacement. 80 unseen layouts, three poses each, no re-selection."
+}

@@ -1,0 +1,23 @@
+{
+  "model": "0308e166e082c372a6a35dc431283575f0894238bb07536cb4edb5aab0ec810e",
+  "disturbance": "59ffc0906e6fc832772014182505454ab0c6c4cf602eea96a8ef5d8b2af29665",
+  "seeds": [
+    80190313,
+    62048012,
+    12381508
+  ],
+  "n": 4096,
+  "probes": [
+    2048,
+    4096
+  ],
+  "plans": [
+    "MixU",
+    "R7U",
+    "B8U",
+    "F8U",
+    "B8K",
+    "F8K"
+  ],
+  "interpretation": "Post-hoc sensitivity only. Original gates remain the primary results. Sample union held fixed over all camera conditions."
+}

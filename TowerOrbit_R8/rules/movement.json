@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "scenarios": {
+    "root": {
+      "q": 0.5
+    },
+    "linear": {
+      "q": 1.0
+    },
+    "linear_sync": {
+      "q": 1.0,
+      "reset": true,
+      "overlap": 1.0
+    },
+    "bounded_fast": {
+      "q": 1.5,
+      "reset": true,
+      "overlap": 1.0,
+      "vertical": true
+    },
+    "bounded_mid": {
+      "q": 2.5,
+      "reset": true,
+      "overlap": 1.0,
+      "vertical": true
+    },
+    "bounded_slow": {
+      "q": 5.0,
+      "reset": true,
+      "overlap": 1.0,
+      "vertical": true
+    },
+    "bounded_partial": {
+      "q": 2.5,
+      "reset": true,
+      "overlap": 0.5,
+      "vertical": true
+    },
+    "bounded_separate": {
+      "q": 2.5,
+      "reset": true,
+      "overlap": 0.0,
+      "vertical": true
+    },
+    "bounded_longer": {
+      "q": 2.5,
+      "reset": true,
+      "overlap": 0.5,
+      "vertical": true,
+      "up": 4.5,
+      "down": 2.75,
+      "rho": 1.25
+    }
+  },
+  "assumptions": "Only two aggregate camera-interval anchors. Five control periods or accelerations are not measured vehicle specifications. The 2.2/3.6 charge is an assumed down/up second shot. Between stops a linear gimbal slew budget scales with angle/53 degrees. No motor current or shutter settling telemetry. No cost saving is booked for control changes in the headline estimates.",
+  "sequence": "Original order vs alternating on successive two-shot stops vs a two-state dynamic program preserving the complete set of observations. Reset can overlap 100%, 50%, or 0% of leg movement. Nonzero vertical constraint uses a separate 1.5 m/s^2, 2 m/s scenario. All curves normalized by A under the same settings."
+}

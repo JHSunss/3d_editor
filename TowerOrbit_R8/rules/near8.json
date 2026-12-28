@@ -1,0 +1,83 @@
+{
+  "frozen": "0308e166e082c372a6a35dc431283575f0894238bb07536cb4edb5aab0ec810e",
+  "sites": [
+    "B8-A3-02",
+    "B8-A3-05",
+    "B8-A3-07",
+    "B8-A3-09",
+    "B8-A3-10",
+    "B8-A3-13",
+    "B8-A4-01",
+    "B8-A4-02",
+    "B8-A4-03",
+    "B8-A4-11",
+    "B8-A4-13",
+    "B8-A4-16",
+    "B8-A4-17",
+    "B8-A4-19",
+    "B8-T3-01",
+    "B8-T3-02",
+    "B8-T3-07",
+    "B8-T3-09",
+    "B8-T3-10",
+    "B8-T3-17",
+    "B8-T4-02",
+    "B8-T4-03",
+    "B8-T4-04",
+    "B8-T4-07",
+    "B8-T4-08",
+    "B8-T4-09",
+    "B8-T4-10",
+    "B8-T4-11",
+    "B8-T4-17",
+    "B8-M1-02",
+    "B8-M1-06",
+    "B8-M1-12",
+    "B8-M1-13",
+    "B8-M1-15",
+    "B8-M1-17"
+  ],
+  "menu": [
+    {
+      "id": "FixedLow",
+      "mode": "U",
+      "rings7": [
+        {
+          "n": 14,
+          "r": 12.0,
+          "z": 3.0,
+          "p": -44.0,
+          "span": 4.0
+        },
+        {
+          "n": 18,
+          "r": 12.0,
+          "z": -6.0,
+          "p": -15.0,
+          "span": 4.0
+        },
+        {
+          "n": 20,
+          "r": 14.0,
+          "z": -13.0,
+          "p": 0.0,
+          "second": -49.0,
+          "every": 1,
+          "start": 0,
+          "span": 6.0,
+          "dr": -2.0,
+          "gx": -0.88,
+          "bx": -0.25
+        },
+        {
+          "n": 24,
+          "r": 15.0,
+          "z": 7.5,
+          "p": -20.0,
+          "phase": -0.5
+        }
+      ]
+    }
+  ],
+  "purpose": "Evaluate constant low branch on the fixed 40<=T<48 band. Combine with already locked TiltU/TiltK outputs for perturbation. No new pitch or position or replacement policy."
+}

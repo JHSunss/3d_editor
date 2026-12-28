@@ -1,0 +1,86 @@
+{
+  "time": "2026-12-27T15:20:16.943Z",
+  "code": "a8e6c98ae95d862c3353b74d85ddab4cd7e85d89ebec42b1b5e9b087f814a37a",
+  "frames": "ef0409bf662cf60989587d4f98a56f3e65590b03bec0029fe08a3a9668b9f362",
+  "groups": [
+    {
+      "key": "study8",
+      "hash": "00444a4628e8efa6e88ea7a89b0f3adc3784f400548d3629beb55dd4ab399dcf",
+      "seed": 86332671,
+      "baseSeed": 502010011,
+      "layouts": 20,
+      "budget": 768,
+      "rejected": [],
+      "poses": 3,
+      "roofs": {
+        "none": 7,
+        "some": 8,
+        "all": 5
+      }
+    },
+    {
+      "key": "validate8",
+      "hash": "3a52db286fcae7b27ed9f64597810282f2dc0ab17a70726c1891993218899402",
+      "seed": 94080290,
+      "baseSeed": 514200011,
+      "layouts": 30,
+      "budget": 1536,
+      "rejected": [],
+      "poses": 3,
+      "roofs": {
+        "none": 11,
+        "some": 11,
+        "all": 8
+      }
+    },
+    {
+      "key": "blind8",
+      "hash": "e8b9cbd57caaf6f57da61654ea60456ce0ff1cbf4a2d2259b267420e8c4f3e51",
+      "seed": 221823852,
+      "baseSeed": 528603011,
+      "layouts": 100,
+      "budget": 2048,
+      "rejected": [],
+      "poses": 3,
+      "roofs": {
+        "none": 34,
+        "some": 41,
+        "all": 25
+      }
+    },
+    {
+      "key": "frame8",
+      "hash": "f8b139b84af50556838774c9fe0b6787379cde82e0ba6b5a9b529d81d99d6996",
+      "seed": 491832400,
+      "baseSeed": 543013011,
+      "layouts": 40,
+      "budget": 2048,
+      "rejected": [],
+      "poses": 3,
+      "roofs": {
+        "none": 13,
+        "some": 17,
+        "all": 10
+      }
+    },
+    {
+      "key": "tall8",
+      "hash": "846ba8b047dfb8da4cf60a45616f96461ba075c7143debbd3021fcbfc8185e68",
+      "seed": 601514739,
+      "baseSeed": 560370011,
+      "layouts": 30,
+      "budget": 2048,
+      "rejected": [],
+      "poses": 3,
+      "roofs": {
+        "none": 11,
+        "some": 11,
+        "all": 8
+      }
+    }
+  ],
+  "twin": "16989bd4c0de1e8ae396e826b1d3fb64ee72ee0eb97d1dd2158c3b0fc7f6bb74",
+  "controls": "Five balanced families. Each synthetic layout has three crossed poses. Upper-frame stress contains older, higher placement plus paired tests with only the extra frame disabled.",
+  "prior": "U reads T; K adds H with simulated +/-1m and h with +/-3m rounding/clipping.",
+  "separation": "study8 development; validate8 selection; blind8 held-out; frame8/twin8 matched stress count as ONE layout set; tall8 extra high cases."
+}

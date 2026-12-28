@@ -1,0 +1,33 @@
+{
+  "version": "R6.0",
+  "issued": "2026-12-27T10:53:10Z",
+  "question": "按外露表面积评价，散热片参与物理挡光。能否代表设备整体外形，保留七区和塔身保护？",
+  "forbidden": "No site-specific waypoint, no equipment azimuth, count, positions or BIM supplied to the planner. No continuous capture.",
+  "observation": "U reads T only. K adds H and one approximate h. Fixed T from the manual mark, last circle measured from take-off.",
+  "controls": [
+    "R5 published (per object)",
+    "A1 = stratified raw triangle area, including grooves",
+    "A2 = same except parallel fin banks represent the outer faces, with all triangles as blockers"
+  ],
+  "banks": {
+    "width_mm": 8.2,
+    "repeated_min": 5,
+    "tangent_threshold_mm": 20,
+    "depth_clip": "Point must be a physical mesh witness, canonical sampling in 3D. Only adjust target quadrature. Bounding plate/projected backing counted once. Keep real borders."
+  },
+  "gates": "Both rules retain seven independent zones G3>=80, D3>=60, connected exposure graph, valid sweep and nonempty D3 in 8 shaft bands. Report separately eight bands each at least eight targets and D3>=60.",
+  "extent": "Report separately per box and panel. In each 20mm boundary strip of the six coordinate extremes, select up to 24 real surface points independently of camera poses. Require two D3 points at least 20mm apart per side. Every tested object must pass the six sides for the extra conservative check. Unavailable side = unsupported. Antenna and box scope, not the dishes or ground hardware.",
+  "rigor": "Strict eligible = A2 + eight protected bands + all rectangular units with supported extents. Report failures and provisional nature. Do not silently change these gates in later rounds.",
+  "poses": "Use the same T, station poses, ground offset, azimuth, yaw conventions and M3E native intrinsics as R5. Heading toward marked centre. A* follows original ring order.",
+  "sample": "Primary R5 holdout paired detail and fresh groups: 2048 stratified area samples per zone, 2048 Sobol probes, test 512 prefix too. Anchors: 3 draws of 3072 points, 4 pose errors per draw. Fixed and matched samples for rule comparison.",
+  "benchmark": [
+    "A",
+    "D20",
+    "U20",
+    "K20",
+    "U18",
+    "K18"
+  ],
+  "energy": "A=100 from centre mark to last exposure. Same q=0.5 and 1 exponents and stop costs as R5, no field telemetry.",
+  "decision": "Exploratory, previous datasets have been observed. Develop new rules on new training and validation only. Lock before final independent synthetic campaign. No 3DGS or flight quality promises."
+}

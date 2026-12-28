@@ -1,0 +1,4 @@
+# Optional browser and interchange checks in addition to the numerical requirements.
+-r requirements.txt
+ifcopenshell==0.8.4.post1
+playwright>=1.40

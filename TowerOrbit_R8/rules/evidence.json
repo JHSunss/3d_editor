@@ -1,0 +1,122 @@
+{
+  "version": "R5.1",
+  "unit": "m",
+  "scope": "用于观测与遮挡仿真。所有实例均为合成。经验构型、分区目标与工程验算分开，不以通过内置检查代替现场核实。",
+  "definition": "source_id 连接 input_manifest.json。代码引用描述模板建模依据。图像拟合得到的单站量不作为通用硬规则。",
+  "references": {
+    "B-LEG": {
+      "source_id": [
+        "leg_sections",
+        "leg_spacing",
+        "tower_priors",
+        "self_support"
+      ],
+      "applies": "三腿自立塔的收分与节间",
+      "basis": "BlockR 的三角截面与连续主材。钢管分支只借用三脚构型。",
+      "limits": "角钢或钢管尺寸、腹杆布置、连接板和节点偏置为仿真假设。"
+    },
+    "F-LEG": {
+      "source_id": [
+        "5406parts",
+        "5406scale",
+        "tower_priors",
+        "self_support"
+      ],
+      "applies": "四腿自立塔的收分与附加斜杆",
+      "basis": "5406 提供相对轮廓和二次腹杆的对照。钢管分支是构型扩展。",
+      "limits": "5406 尺度依赖假定的塔脚间距，不能外推绝对米制精度。"
+    },
+    "MONO": {
+      "source_id": [
+        "mono"
+      ],
+      "applies": "单管塔",
+      "basis": "分段锥形外廓与法兰连接的构型先验。",
+      "limits": "无实塔标定。法兰、节数与锚栓尺寸仅用于遮挡。"
+    },
+    "MOUNT": {
+      "source_id": [
+        "equipment",
+        "image_checks",
+        "mount_guide",
+        "5406parts",
+        "tower_priors"
+      ],
+      "applies": "板件、抱杆、夹具、挑臂、塔面支架",
+      "basis": "由主材外接挂架，再接抱杆与板件，板体允许机械下倾。",
+      "limits": "每个长板两个独立夹具是本模板定义。点位、尺寸、数量与扇区方向不得推送给规则。"
+    },
+    "BOX": {
+      "source_id": [
+        "equipment",
+        "5406rru",
+        "tower_priors"
+      ],
+      "applies": "独立箱体",
+      "basis": "保留装在抱杆和靠塔腿安装的两种路径，箱体业务名称视为候选。",
+      "limits": "未确认设备型号、功率、电路或端口。"
+    },
+    "WIRE": {
+      "source_id": [
+        "cables",
+        "tower_priors"
+      ],
+      "applies": "跳线、桥架、馈线",
+      "basis": "显式连接只代表场景假设。已确认的空间片段与完整端口图分开看待。",
+      "limits": "BlockR 的 86 段单端线未确认远端。模拟端点不是从照片补出的真实布线。"
+    },
+    "PLATFORM": {
+      "source_id": [
+        "inventory",
+        "5406parts",
+        "self_support"
+      ],
+      "applies": "检修平台和围杆",
+      "basis": "按塔型和设备层联动，保留栅格开孔与真实遮挡。",
+      "limits": "平台距设备层中心 2.86 m 是避免该模板几何穿插的设定，不是规范要求。"
+    },
+    "SITE": {
+      "source_id": [
+        "inventory",
+        "5406parts",
+        "tower_priors"
+      ],
+      "applies": "地上场地、围界、柜体、塔脚、爬梯与其他附属构件",
+      "basis": "保留机柜、门、雨棚、塔脚和外露地坪等遮挡。",
+      "limits": "站区构件位置、接闪杆、信标、微波盘面和地表坡度等均近似。未表示地下设施。"
+    },
+    "DETAIL": {
+      "source_id": [
+        "br_geometry",
+        "5406geometry",
+        "equipment",
+        "5406rru"
+      ],
+      "applies": "附挂短板、附加箱体、鳍片、局部夹具",
+      "basis": "采用既有模型中观察到的构件组合。附着板材与背鳍按同一构件计分。",
+      "limits": "原细化版在箱体外增加鳍片。背面微小构造未逐件验证。"
+    },
+    "NODE": {
+      "source_id": ["br_nodes","inventory","tower_priors","5406parts"],
+      "applies": "角钢塔可选双面节点板、拼接板、紧固件和横材端夹片",
+      "basis": "从 BlockR 原站点的斜撑节点板和角钢拼接方式提取构造思路。沿塔腿所在的相邻塔面设置夹板。拆分与合并版使用完全相同的几何形状。",
+      "limits": "未确认各站真实节点图纸。横材夹片位于既有横材，未将每处视觉交叉强制设为焊接点。螺栓与孔距均不作受力依据。"
+    },
+    "PROFILE": {
+      "source_id": [
+        "br_geometry",
+        "5406geometry"
+      ],
+      "applies": "固定外廓与非对称挂装敏感性",
+      "basis": "参考既有两套建模脚本的鳍片深度与分段方式，固定安装面至最外缘距离。",
+      "limits": "主箱体取 186 mm，附加箱体取 162 mm。片数、混装概率、附挂留空率均是研究参数。"
+    }
+  },
+  "assurance": [
+    "支承链和端点逐件检查",
+    "构件网格封闭和包络检查",
+    "渲染/射线/交换格式独立复核",
+    "保留对照偏差，不以单站拟合宣称跨站准确",
+    "不提供结构设计、施工或飞行安全凭证"
+  ]
+}

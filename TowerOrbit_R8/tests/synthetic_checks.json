@@ -1,0 +1,11 @@
+{
+  "example": "N8-A4-02",
+  "single": {
+    "rows": 36,
+    "sha256": "346528821704b39d787d5b8a90bf8dfcb75a2b5a8aade4ad38f5766e3bb94b0a"
+  },
+  "all": {
+    "rows": 2880,
+    "sha256": "3c8f825945f6f7cdf931dbb63e6bdf4b2371dae8ca6efcc105280ad1ce824b9b"
+  }
+}

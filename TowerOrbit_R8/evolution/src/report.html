@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>通信塔环飞优化简报 | R1 到 R8</title>
+<style>
+:root{--ink:#102e40;--slate:#344f60;--soft:#506979;--line:#d3e0e3;--teal:#00766b;--mint:#e5f5ef;--blue:#315f96;--ochre:#a45219;--sand:#fff1df;--paper:#fff;--num:Arial,"Microsoft YaHei",sans-serif;--cn:"Microsoft YaHei","Noto Sans SC","PingFang SC","Source Han Sans SC",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--cn);font-size:15px;background:#e9eff0;color:var(--ink);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+p,h1,h2,h3,h4,figure{margin:0}
+button,input,select{font:inherit}
+button,a{touch-action:manipulation}
+button{border:0;cursor:pointer;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #dc8331;outline-offset:2px}
+a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+[hidden]{display:none!important}
+.shell{width:min(100%,850px);margin:auto;padding:24px 0 40px}
+.bar{max-width:794px;gap:15px;margin:0 auto 15px;display:flex;align-items:center;justify-content:space-between;color:var(--soft);font-size:13px;line-height:1.7}
+.bar section{display:flex;align-items:center;gap:7px}
+.action,.bar a{font-weight:600;font-size:13px;padding:8px 13px;text-decoration:none;background:white;color:var(--teal);border-radius:6px;white-space:nowrap;line-height:1.45}
+.action.solid{background:var(--teal);color:white}
+.paper{width:210mm;margin:0 auto 25px;min-height:297mm;padding:33px 46px 31px;position:relative;background:var(--paper);box-shadow:0 6px 28px #0a344913;border-radius:4px;display:flex;flex-direction:column}
+.mast,.foot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mast{font-size:12px;line-height:24px;color:var(--soft);border-bottom:1.2px solid #aec3c8;padding-bottom:11px;font-weight:550}
+.mast b{display:flex;align-items:center;gap:9px;letter-spacing:.04em;color:var(--ink)}
+.mast b span{color:var(--teal);font:750 13px var(--num);letter-spacing:.11em}
+.mark{display:inline-block;width:29px;height:27px}
+.mast>span,.foot>span:last-child{font-family:var(--num);font-size:12px;font-weight:bold;letter-spacing:.09em}
+.foot{border-top:1px solid var(--line);padding-top:11px;font-size:11.8px;line-height:1.6;color:var(--soft);margin-top:auto}
+.foot span:last-child{color:var(--teal);white-space:nowrap}
+.intro{padding:21px 0 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:17px;align-items:center}
+h1{font-size:34px;letter-spacing:-.035em;line-height:1.36;font-weight:720}
+.deck{font-size:15px;color:var(--slate);line-height:1.7;margin-top:7px}
+.heroStat{border-left:2px solid #3b9e8c;padding:0 0 0 17px;white-space:nowrap}
+.heroStat strong,.heroStat small{display:block}
+.heroStat strong{font:700 24px/1.25 var(--num);color:var(--teal);letter-spacing:-.04em}
+.heroStat small{font-size:12.4px;color:var(--slate);line-height:1.65}
+.heroStat small:last-child{font-size:11.9px}
+.method{display:flex;background:#102f40;color:#f4fffb;border-radius:8px;padding:13px 18px;gap:20px;align-items:center}
+.method>div{flex:none;display:flex;flex-direction:column;gap:3px;line-height:1.4}
+.method>div b{color:#99e5d1;font-size:12px;letter-spacing:.09em}
+.method>div strong{font-size:17px}
+.method p{font-size:14px;color:#eff9f9;line-height:1.65;border-left:1px solid #62868f;padding-left:19px}
+.history{margin-top:16px}
+.era{--accent:var(--teal);--bg:var(--mint)}
+.era+.era{margin-top:14px}
+.era.two{--accent:var(--blue);--bg:#eaf0fa}
+.era.three{--accent:var(--ochre);--bg:#fdf0df}
+.era h2{font-size:14.5px;display:flex;gap:12px;align-items:center;font-weight:700;color:var(--accent);line-height:1.6;padding-bottom:3px}
+.era h2:after{content:"";display:block;flex:1;height:1px;background:var(--accent);opacity:.38}
+.era h2:before{content:"";background:var(--accent);width:17px;height:3px}
+.step{border-bottom:1px solid #e1e8ea;display:grid;align-items:center;grid-template-columns:50px 144px minmax(0,1fr) 13px;gap:9px;min-height:77px;padding:11px 1px;background:none;color:var(--ink);text-align:left;width:100%;border-radius:0;font-weight:400}
+.step:last-child{border-bottom:0}
+.step .rev{width:42px;display:inline-flex;align-items:center;justify-content:center;height:32px;font:bold 17px var(--num);color:var(--accent);background:var(--bg);border-radius:5px;letter-spacing:.025em}
+.step .topic{line-height:1.45;font-size:16.2px;letter-spacing:-.025em;font-weight:700}
+.step .detail{color:var(--slate);line-height:1.64;font-size:14.3px}
+.detail b{font-weight:700;color:var(--ink)}
+.step .go{color:var(--accent);font:bold 19px/1 var(--num);text-align:center}
+.step:hover{background:#f4f8f8}
+.aside{color:var(--soft);font-size:12.8px;line-height:1.72;margin:15px 0 16px;border-left:3px solid #95acb6;padding-left:13px}
+.aside b{color:var(--ink);margin-right:6px}
+.p2head{margin:19px 0 13px}
+.p2head h1{font-size:30px}
+.p2head p{font-size:14.2px;color:var(--slate);line-height:1.65;margin-top:6px}
+.p2head b{color:var(--teal)}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.route{padding:14px 14px 12px;border:1px solid #cbdedc;border-radius:9px;background:#f6fbf9;min-width:0;display:flex;flex-direction:column;--acc:var(--teal)}
+.route.high{background:#f5f8fc;border-color:#cfdee9;--acc:var(--blue)}
+.routehead{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.routehead h2{font-size:18px;line-height:1.45;color:var(--acc);letter-spacing:-.015em}
+.routehead small{color:var(--soft);font-size:12px}
+.routepic{display:block;width:100%;aspect-ratio:310/172}
+.routepic svg{display:block;width:100%;height:100%;overflow:visible}
+.routepic text{font-family:var(--cn);fill:#264456}
+.routefoot{display:flex;align-items:baseline;justify-content:space-between;gap:4px;border-top:1px solid #d3e0e3;padding-top:9px;font-size:13.5px;color:var(--slate)}
+.routefoot b{font-size:15px;color:var(--ink)}
+.routefoot strong{color:var(--acc);font:700 16px var(--num)}
+.explain{font-size:12.5px;line-height:1.63;color:var(--soft);margin:9px 0 0}
+.explain b{color:var(--ink)}
+.sec{margin-top:18px}
+.sec h2,.findings h2{font-size:19px;line-height:1.5;letter-spacing:-.02em}
+.sec>p,.findings p{color:var(--slate);font-size:14px;line-height:1.65}
+h2+.kicker{margin-top:4px}
+.ledger{display:grid;grid-template-columns:1fr 14px 1fr 14px 1fr 14px 1fr;align-items:center;text-align:center;background:#f1f5f6;padding:11px 8px;margin:9px 0 8px;border-radius:8px}
+.ledger small{display:block;font-size:12.5px;font-weight:500;line-height:1.45;color:var(--slate)}
+.ledger b{display:block;font:700 22px/1.26 var(--num);letter-spacing:-.02em}
+.ledger .sign{font:500 20px var(--num);color:#5c7282}
+.ledger .deduct b{color:#9a531f}
+.ledger .net b{color:var(--teal)}
+.fine{font-size:12px!important;line-height:1.62!important;color:var(--soft)!important}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px;font-family:var(--num);text-align:right;margin:9px 0 8px}
+th{color:#456071;font-weight:600;font-size:12.1px;font-family:var(--cn);background:#eef3f4}
+td,th{border-bottom:1px solid #dce6e7;padding:7px 7px;line-height:1.3}
+td:first-child,th:first-child{text-align:left;padding-left:10px}
+td:last-child,th:last-child{padding-right:10px}
+td:first-child{font-family:var(--cn);font-weight:600}
+td:first-child span{font-family:var(--num);color:var(--soft);font-size:12px}
+tr.chosen{background:#dff3ec;color:#00645a;font-weight:700}
+tr.chosen td:first-child span{color:#00645a}
+.findings{border-left:3px solid var(--teal);padding:0 0 0 14px;margin:16px 0 15px}
+.findings p+p{margin-top:5px}
+.findings b{color:var(--ink)}
+.findings p{font-size:13.6px}
+.swipe{display:none}.simlaunch{display:flex;align-items:center;justify-content:space-between;gap:14px;border-radius:8px;background:#e7f4ef;margin-top:12px;padding:11px 13px;font-size:13px;color:#26594f}
+.simlaunch button{padding:8px 11px}
+dialog{width:min(570px,92vw);max-height:90vh;background:#fff;border:none;border-radius:14px;padding:27px 30px;color:var(--ink);box-shadow:0 16px 60px #0c30343d}
+dialog::backdrop{background:#06243399;backdrop-filter:blur(3px)}
+dialog .closer{position:absolute;top:14px;right:14px;width:34px;height:34px;background:#edf4f4;color:var(--ink);border-radius:50%;font-size:23px;line-height:30px}
+dialog .eyebrow{font-size:13px;font-weight:700;color:var(--teal);letter-spacing:.06em;margin-bottom:10px}
+dialog h2{font-size:21px;line-height:1.5;margin:5px 0 14px}
+dialog p{font-size:15px;line-height:1.82;margin:12px 0;color:var(--slate)}
+.refs{display:flex;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line);margin-top:19px}
+.refs a{display:block;padding:7px 11px;border-radius:5px;background:#eaf5f2;font-size:13px;font-weight:600;text-decoration:none}
+.refs a:hover{background:#d7eee7}
+.smallnote{font-size:12px;color:var(--soft);margin:10px 0 0}
+.simVal{display:flex;gap:12px;justify-content:space-between;align-items:center;font-size:14px}
+.simVal output{color:var(--teal);font-size:19px;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--teal)}
+#simSlots{display:flex;gap:6px;margin:7px 0 13px;flex-wrap:wrap}
+#simSlots button{background:#e7f1f2;padding:6px 12px;border-radius:5px;font-family:var(--num);font-size:14px}
+#simSlots button[aria-pressed=true]{background:#12665f;color:white}
+#simFigure .routepic{width:min(100%,410px);margin:auto}
+#simNote{margin:12px 0 0;font-size:13.5px}
+@media screen and (max-width:815px){
+.shell{padding:8px 0}
+.bar,.paper{width:calc(100% - 18px);margin-inline:auto}
+.bar{font-size:12px;flex-wrap:wrap;gap:7px;margin-bottom:9px}
+.paper{padding:24px 25px;min-height:0}
+.intro{grid-template-columns:1fr}
+.heroStat{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
+.heroStat strong{font-size:24px}
+.step{grid-template-columns:44px 129px 1fr 12px}
+.step .topic{font-size:15.6px}
+.routefoot{flex-wrap:wrap}
+.tableflow{overflow-x:auto}
+.foot{margin-top:9px}
+}
+@media screen and (max-width:680px){
+.paper{padding:20px 18px}
+.mast{font-size:11px}
+.mast b{gap:6px}
+.mast b span{font-size:11px}
+.mast>span{font-size:11px}
+h1,.p2head h1{font-size:25px}
+.intro{padding:15px 0}
+.heroStat{display:grid;grid-template-columns: auto 1fr;gap:2px 9px;padding-left:12px}
+.heroStat small:last-child{grid-column:1/-1}
+.heroStat strong{font-size:20px}
+.method{flex-flow:column;align-items:flex-start;padding:13px;gap:6px}
+.method>div{flex-direction:row;align-items:center;gap:9px}
+.method>div strong{font-size:15.5px}
+.method p{border:none;padding:0;font-size:13.8px}
+.step{grid-template-columns:38px 1fr 12px;align-items:center;gap:5px 9px;padding:12px 0}
+.step .rev{font-size:14px;width:36px;height:26px}
+.step .topic{grid-column:2;font-size:16px}
+.step .detail{grid-row:2;grid-column:2/4;font-size:14px}
+.step .go{grid-column:3;grid-row:1}
+.era h2{font-size:14px}
+.foot span:first-child{font-size:11px}
+.dual{grid-template-columns:1fr}
+.routepic{max-width:375px;margin:auto}
+.ledger{grid-template-columns:1fr 10px 1fr 10px 1fr 10px 1fr;padding-inline:3px}
+.ledger b{font-size:18px}
+.ledger small{font-size:11px;max-width:56px;margin:0 auto}
+.ledger .sign{font-size:14px}
+.tableflow table{margin-top:5px}.swipe{display:block;margin-top:6px;color:var(--teal);font-size:11px}.mast{gap:5px}.mast b{letter-spacing:0}.mast>span{letter-spacing:0;white-space:nowrap}.mast b span{display:none}
+.tableflow td:first-child,.tableflow th:first-child{position:sticky;left:0;background:white;box-shadow:inset -1px 0 #d3e0e3}
+.tableflow th:first-child{background:#eef3f4}
+.tableflow tr.chosen td:first-child{background:#dff3ec}
+.sec h2{font-size:17px}
+p.deck{font-size:14px}
+.simlaunch{flex-wrap:wrap;gap:8px}
+dialog{padding:26px 19px}
+#simFigure .routefoot{font-size:12px}
+#simFigure .routefoot b{font-size:14px}
+}
+@page{size:A4;margin:0}
+@media print{
+body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.screen,dialog,.go{display:none!important}
+.shell{padding:0;margin:0;width:auto}
+.paper{margin:0;width:210mm;height:296.8mm;min-height:0;box-shadow:none;border-radius:0;break-after:page}
+.paper:last-of-type{break-after:auto}
+.paper>*{flex-shrink:0}
+.step{grid-template-columns:50px 144px minmax(0,1fr);cursor:default;min-height:73px;padding:9px 1px}
+.era+.era{margin-top:12px}
+.aside{margin:14px 0}
+.p2head{margin:15px 0 10px}
+.route{padding:12px 14px 10px}
+.routepic{aspect-ratio:310/153}
+.sec{margin-top:11px}
+.ledger{padding:8px 8px;margin-top:7px}
+.ledger b{font-size:21px}
+td,th{padding:5.6px 7px}
+.findings{margin:9px 0}
+.findings p{font-size:13px}.aside{margin:13px 0}.step{min-height:74px}
+.step:hover{background:transparent}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display:block;height:0;width:0;position:absolute"><defs><symbol id="mark" viewBox="0 0 32 30"><g stroke-linejoin="round" fill="none"><path d="M6 27h20M8 26l8-23 8 23-12-7 9-4-6-5m6 9L8 26" stroke="#12374c" stroke-width="1.6"/><ellipse cx="16" cy="12" rx="14" ry="4.1" stroke="#008675" stroke-width="1.6" transform="rotate(-12 16 12)"/><circle cx="28.5" cy="7.4" r="2.3" fill="#008675"/></g></symbol></defs></svg>
+<div class="shell">
+<div class="bar screen"><span>点击任一轮查看对照实验与原始记录</span><section><button class="action" data-sim>试算标心高度</button><button class="action solid" id="print">打印 / 存为 PDF</button></section></div>
+<main>
+<article class="paper" id="roadmap">
+<header class="mast"><b><svg class="mark"><use href="#mark"/></svg><span>TOWERORBIT</span>通信塔无人机采集研究</b><span>R1 - R8 &nbsp; / &nbsp; 迭代回顾</span></header>
+<div class="intro">
+ <div><h1>通信塔环飞，怎样减少起停？</h1><p class="deck">原航线要停 144 次。为了省电又拍全塔上塔下，我们把每圈固定 36 站的做法，改成按标心高度选圈数、按各圈任务分配停点。</p></div>
+ <div class="heroStat"><small>R8 通用候选 C8U</small><strong>15.34% - 20.55%</strong><small>较原四圈平均模拟节电</small></div>
+</div>
+<div class="method">
+<div><b>优化方法</b><strong>先查漏拍，再算电量</strong></div><p>在塔的三维模型上摆放虚拟相机，检查哪些表面被挡住、哪些能从多个角度看清。再把飞行、停稳和同站加拍的成本分开算。</p>
+</div>
+<div class="history">
+<section class="era"><h2>先把单塔经验变成跨塔规则</h2>
+<button class="step" data-i="1"><span class="rev">R1</span><span class="topic">在一座塔上删点</span><span class="detail">用 BlockR 原片筛掉重复视角，保留能看到设备背面的机位。<b>117 站</b>通过单塔筛查，但换一座塔，能删的位置也会变。</span><span class="go">›</span></button>
+<button class="step" data-i="2"><span class="rev">R2</span><span class="topic">改用等角环飞</span><span class="detail">固定圈内角间距，调整半径、圈高、俯角和圈数。筛了 <b>5,284 条规则</b>，改变视角的 14 条入围方案都有局部损失。只换圈序省电不足 1%。</span><span class="go">›</span></button>
+</section>
+<section class="era two"><h2>找到塔下盲区，再弄清哪些细节需要重建</h2>
+<button class="step" data-i="3"><span class="rev">R3</span><span class="topic">按塔的表面评分</span><span class="detail">原航线也会漏拍。改用三维模型（BIM）逐区检查，按长边 5280 像素的原图复算。高塔组的 Y85 航线，<b>塔下仅 26/108 通过</b>。</span><span class="go">›</span></button>
+<button class="step" data-i="4"><span class="rev">R4</span><span class="topic">底圈另设高度</span><span class="detail">上三圈以标心点定高，底圈以起飞点定高。同批高塔试验中，底圈固定在 7 米，俯角从 55° 调到 20°，塔下通过数从 <b>0 升至 108/108</b>。</span><span class="go">›</span></button>
+<button class="step" data-i="5"><span class="rev">R5</span><span class="topic">给模拟塔补细节</span><span class="detail">建五类塔，对比已知和未知设备挂高两种情况。给同一批塔补上箱体、夹具和散热片后，同一航线从 <b>167/180 降到 6/180</b>。</span><span class="go">›</span></button>
+<button class="step" data-i="6"><span class="rev">R6</span><span class="topic">按外形面积计分</span><span class="detail">散热片照常挡光，按设备整体外形计分。另取 90 个工况，<b>同一航线</b>从 1 组通过变成 67 组。再按各圈需要分配 16、20、22、24 站。</span><span class="go">›</span></button>
+</section>
+<section class="era three"><h2>试着少飞一圈，再找出必须补回它的情况</h2>
+<button class="step" data-i="7"><span class="rev">R7</span><span class="topic">压成三圈</span><span class="detail">上两圈逐站下降、缩小半径，中圈每站平拍和俯拍各一张。<b>74 站拍 102 张</b>，新塔通过 274/300 个工况，BlockR 的 12 组却都漏拍支架。</span><span class="go">›</span></button>
+<button class="step" data-i="8"><span class="rev">R8</span><span class="topic">按标心高度选圈</span><span class="detail">标心低于 <b>44 米</b>时，加回一圈侧拍上层支架。达到 44 米时保留三圈。用 80 座新模拟塔复核，分段方案 C8U 通过 <b>215/240</b>。</span><span class="go">›</span></button>
+</section>
+</div>
+<div class="aside"><b>如何读这些数字</b>一座塔和一组拍摄误差算一个工况。各轮评分和样本有变化，横向比较见第 2 页。</div>
+<footer class="foot"><span>实验依据　BlockR OrbitLab R1、TowerOrbit R2 至 R8 的研究记录与结果表</span><span>01 / 02</span></footer>
+</article>
+<article class="paper" id="decision">
+<header class="mast"><b><svg class="mark"><use href="#mark"/></svg><span>TOWERORBIT</span>通信塔无人机采集研究</b><span>R8 &nbsp; / &nbsp; 同条件复核</span></header>
+<div class="p2head">
+<h1>为什么标心低于 44 米要多飞一圈？</h1>
+<p><b>T 是飞机在塔顶标心时相对起飞点的高度。</b>C8U 在低标心时多飞一圈，专门侧拍支架。另测 30 座高塔，三圈通过 78/90，固定四圈通过 70/90。44 米是本轮试验分界。</p>
+</div>
+<div class="dual">
+<figure class="route" id="lo">
+<div class="routehead"><h2>T &lt; 44 米　四圈</h2><small>示例 T = 36 米</small></div>
+<div class="routepic"></div>
+<figcaption class="routefoot"><b>82 站 · 104 张</b><strong>省 10.6% - 16.2%</strong></figcaption>
+</figure>
+<figure class="route high" id="hi">
+<div class="routehead"><h2>T ≥ 44 米　三圈</h2><small>示例 T = 54 米</small></div>
+<div class="routepic"></div>
+<figcaption class="routefoot"><b>74 站 · 102 张</b><strong>省 18.7% - 23.7%</strong></figcaption>
+</figure>
+</div>
+<p class="explain">每个点停稳一次，空心点换俯角拍两张。底圈均在起飞点以上 <b>7.5 米</b>，俯角 <b>20°</b>。图示两组平均节电，左 100 组、右 140 组。</p>
+<div class="simlaunch screen"><span>试试读数从 43.9 米变到 44 米，航线和估算电量会怎样变？</span><button class="action solid" data-sim>切换高度 ↗</button></div>
+<section class="sec">
+<h2>平均航程从 303 米增至 337 米，为什么还能省电？</h2>
+<p class="kicker">每趟少停 <b>62 至 70 次</b>。假设移动耗电与距离成正比，省下的电量可以抵消多飞和加拍的开销。</p>
+<div class="ledger">
+<div><b>29.663</b><small>少停省下</small></div><span class="sign">−</span>
+<div class="deduct"><b>4.085</b><small>多飞耗费</small></div><span class="sign">−</span>
+<div class="deduct"><b>10.242</b><small>同站加拍耗费</small></div><span class="sign">=</span>
+<div class="net"><b>15.336</b><small>净节电</small></div>
+</div>
+<p class="fine">上图单位为原四圈耗电的百分点。另一模型按每段距离的平方根估算，节电 20.55%。都只计标心结束到最后一张。</p>
+</section>
+<section class="sec">
+<h2>三圈更省，分段方案在已有站点上更稳</h2>
+<p class="kicker">80 座新模拟塔各测 3 次。站坪、机柜、塔身、设备、支架、线缆、塔顶七区要分别达标。还要检查照片能否衔接、塔身有无断段、设备边界是否可见。</p>
+<small class="swipe screen">左右滑动查看全部指标</small><div class="tableflow"><table><thead><tr><th>方案</th><th>平均模拟耗电</th><th>全站通过</th><th>BlockR</th><th>5406</th><th>尺寸 ≤ 20 mm</th></tr></thead><tbody>@@ROWS@@</tbody></table></div>
+<p class="fine">BlockR 和 5406 两列另用两座已有站点模型，标心偏移 1 米，各测 24 次。尺寸列指理想匹配下三边误差都达标的设备占比。C8K 额外使用塔高和大致挂高，比只读 T 的 C8U 多通过 1 个工况。</p>
+</section>
+<div class="findings">
+<p><b>重视全站覆盖，优先验证 C8U。</b>塔下通过 227/240。相比 MixU，全站新增 20 组通过，另有 1 组退步。</p>
+<p><b>重视设备尺寸，保留 F8U。</b>它的 20 毫米达标率更高。以上为仿真，未验证实际耗电或 3DGS 成图质量。</p>
+</div>
+<footer class="foot"><span>数据来源　TowerOrbit R8 补充复核、1 米偏心复核与采集段耗电分项</span><span>02 / 02</span></footer>
+</article>
+</main>
+<div class="bar screen"><span>材料来自本地实验档案，下载后仍可离线查看正文和图表。</span><section><a href="../TowerOrbit_R8/index.html" target="_blank" rel="noopener">R8 工作台 ↗</a><a href="#roadmap">返回首屏 ↑</a></section></div>
+</div>
+<dialog id="info" aria-labelledby="topic">
+<button type="button" class="closer" aria-label="关闭" data-close>×</button>
+<div class="eyebrow" id="round"></div><h2 id="topic"></h2><p id="fact"></p><p id="implication"></p>
+<div class="refs"><a id="study" target="_blank" rel="noopener">交互报告 ↗</a><a id="note" target="_blank" rel="noopener">实验记录 ↗</a><a id="csv" target="_blank" rel="noopener">数据表 ↗</a></div>
+<div class="smallnote">以上链接指向工作区中的本地实验文件，单独转发本页时可以直接读上方摘要。</div>
+</dialog>
+<dialog id="sim" aria-labelledby="simtitle">
+<button class="closer" aria-label="关闭" data-close>×</button>
+<div class="eyebrow">R8　/　C8U</div>
+<h2 id="simtitle">模拟标心高度变化</h2>
+<div class="simVal"><label for="markT">相对起飞点的高度 T</label><output id="meters" for="markT"></output></div>
+<input id="markT" type="range" min="0" step="1">
+<div id="simSlots"></div>
+<figure class="route" id="simFigure"><div class="routehead"><h2 id="simH"></h2><small>每圈等角停拍</small></div><div class="routepic"></div><figcaption class="routefoot" id="simCost" aria-live="polite"></figcaption></figure>
+<p id="simNote"></p><p class="smallnote">使用 R8 已归档的模拟数据。这里只比较停点、轨迹和电量，无法据此判断具体站点的重建质量或飞行净空。</p>
+</dialog>
+<script>
+"use strict";
+const historyRows=@@EVIDENCE@@;
+const flights=@@ROUTES@@;
+const $=s=>document.getElementById(s);
+function drawing(T){
+ const [stops,photos,len,lo,hi,bank]=flights[String(T)],short=bank.length===4;
+ let body="",back="",front="",lines="",notes="";
+ const fmt=n=>Math.round(10*n)/10;
+ const path=(d,stroke,w=1,fill="none",other="")=>'<path d="'+d+'" stroke="'+stroke+'" stroke-width="'+w+'" fill="'+fill+'" '+other+'/>';
+ const seg=(x,y,a,b)=>'M'+fmt(x)+' '+fmt(y)+'L'+fmt(a)+' '+fmt(b);
+ const line=(x,y,a,b,color,w=1,more="")=>path(seg(x,y,a,b),color,w,"none",more);
+ const circ=(x,y,r,c,stroke="none",w=0)=>'<circle cx="'+fmt(x)+'" cy="'+fmt(y)+'" r="'+r+'" fill="'+c+'" stroke="'+stroke+'" stroke-width="'+w+'"/>';
+ const rect=(x,y,w,h,c,s="none",r=0)=>'<rect x="'+fmt(x)+'" y="'+fmt(y)+'" width="'+fmt(w)+'" height="'+fmt(h)+'" rx="'+r+'" fill="'+c+'" stroke="'+s+'" stroke-width=".8"/>';
+ const txt=(x,y,v,size=11.5,weight=550,fill="#2a4d5e")=>'<text x="'+fmt(x)+'" y="'+fmt(y)+'" style="font-size:'+size+'px;font-weight:'+weight+';fill:'+fill+'">'+v+'</text>';
+ const x0=88,hm=Math.max(...bank.map(v=>v[3])),ys=131/hm;
+ const z=h=>154-h*ys;
+ const towerTop=z(T-5.2),h=154-towerTop;
+ const shade="#6f8b99",beam="#446778",thin="#91aab3";
+ body+=path('M51 154l36 -6 39 6 -36 8 Z',"#adbdc4",.6,"#dee7e9");
+ for(let i of [-1,1])body+=rect(x0+14*i-4,151,8,4,"#bdcfd5",thin);
+ const w=q=>5.5+9.2*q;const n=Math.max(6,Math.round(h/13));
+ body+=path('M'+(x0-w(0))+' '+towerTop+' L'+(x0+w(0))+' '+towerTop+' L'+(x0+w(1))+' 152 L'+(x0-w(1))+' 152 Z',"#708b97",1,"#f7fafb");
+ for(let j=0;j<n;j++){
+    const a=j/n,b=(j+1)/n,ya=towerTop+a*(h-2),yb=towerTop+b*(h-2);
+    body+=line(x0-w(a),ya,x0+w(b),yb,thin,.7)+line(x0+w(a),ya,x0-w(b),yb,thin,.7)+line(x0-w(a),ya,x0+w(a),ya,shade,.8);
+ }
+ body+=line(x0-5.5,towerTop,x0-14.7,152,beam,1.45)+line(x0+5.5,towerTop,x0+14.7,152,beam,1.45)+line(x0,towerTop,x0,152,shade,.7);
+ body+=line(x0,towerTop,x0,z(T-2.25),beam,1.3)+circ(x0,z(T-2.25),1.6,"#ca7642");
+ for(let [j,d] of [[0,-1],[0,1],[1,1],[1,-1]]){
+    const top=towerTop+12*j+2,dx=j===0?12:16;
+    body+=line(x0,top,x0+dx*d,top,beam,1.2)+line(x0+4*d,top+4,x0+dx*d,top+1,beam,.85);
+    body+=rect(x0+dx*d-1.9,top-5.2,3.8,11.7,j?"#83aeb4":"#527d87",beam,1.2);
+ }
+ body+=rect(108,145,8,9,"#a4bac1",shade,.6)+rect(117,146,6,8,"#bdcfd3",shade,.6)+line(106,144,124,144,beam,1.1);
+ const color=short?"#007e72":"#306798";
+ let prev=null;const py=bank.map(a=>z((a[3]+a[4])/2));
+ const captions=short?["俯看塔顶","侧看支架","同站双拍","拍摄塔下"]:["俯看塔顶","同站双拍","拍摄塔下"];
+ let lastLabel=-1;
+ bank.forEach(([n,r0,r1,z0,z1,phase,p1,p2],i)=>{
+    const dots=[],dual=p2!==null,tint=dual?"#b25b24":color;
+    for(let j=0;j<n;j++){
+       let t=j/(n-1),r=r0+(r1-r0)*t,rad=(23+phase-360*j/n)*Math.PI/180;
+       dots.push([x0+r*4.42*Math.cos(rad),z(z0+t*(z1-z0))+.73*r*Math.sin(rad),Math.sin(rad)]);
+    }
+    if(prev)lines+=line(...prev.slice(0,2),...dots[0].slice(0,2),"#82a1ac",.9,'stroke-dasharray="3 3"');
+    prev=dots.at(-1);
+    let ringBack="",ringFront="";
+    for(let j=0;j<n;j++){
+      let [x,y,k]=dots[j];
+      if(j){let v=dots[j-1],d=line(v[0],v[1],x,y,tint,.95);if(k+v[2]<0)ringBack+=d;else ringFront+=d}
+    }
+    for(let [x,y,k] of dots){
+      const dot=dual?circ(x,y,1.95,"white",tint,1.18):circ(x,y,1.82,tint,"white",.45);
+      if(k<0)ringBack+=dot;else ringFront+=dot
+    }
+    back+='<g opacity=".63">'+ringBack+'</g>';front+=ringFront;
+    const right=dots.slice().sort((a,b)=>b[0]-a[0])[0],y=Math.max(py[i],lastLabel+29);
+    lastLabel=y;
+    notes+=path('M'+fmt(right[0]+3)+' '+fmt(right[1])+' H166 L177 '+fmt(y)+' H188',tint,.85);
+    notes+=circ(188,y,1.8,tint)+txt(196,y+4.3,n+' 站',12.3,700,tint)+txt(233,y+4.2,captions[i],12,560);
+ });
+ return '<svg viewBox="0 0 310 172" aria-label="'+T+' 米标心示意，'+bank.length+' 圈，'+stops+' 个停点" role="img"><g stroke-linejoin="round" stroke-linecap="round">'+lines+back+body+front+notes+'</g></svg>'
+}
+for(const [id,t] of [["lo",36],["hi",54]])$(id).querySelector(".routepic").innerHTML=drawing(t);
+for(const b of document.querySelectorAll(".step"))b.addEventListener("click",()=>{
+ const v=historyRows[Number(b.dataset.i)-1];
+ $("round").textContent="R"+v.n+"　/　"+v.label;$("topic").textContent=v.title;
+ $("fact").textContent=v.body;$("implication").textContent=v.limit;
+ for(const key of ["study","note","csv"])$(key).href=key==="csv"?v.data:v[key];
+ $("info").showModal()
+});
+const marks=Object.keys(flights).map(Number).sort((a,b)=>a-b);
+$("markT").max=marks.length-1;
+function showT(t){
+ const [stops,photos,len,lo,hi,bank]=flights[String(t)];
+ $("markT").value=marks.indexOf(t);$("markT").setAttribute("aria-valuetext",t+" 米");$("meters").textContent=t+" 米";
+ $("simH").textContent=bank.length+" 圈 · "+stops+" 站 · "+photos+" 张";
+ $("simFigure").classList.toggle("high",t>=44);
+ $("simFigure").querySelector(".routepic").innerHTML=drawing(t);
+ $("simCost").innerHTML='<b>航程 '+len.toFixed(1)+' 米</b><strong>耗电 '+lo+'% - '+hi+'%</strong>';
+ $("simNote").textContent=(t<44?"标心读数低于 44 米。第二圈从侧面观察上层支架，第三圈同站双拍。":"标心读数达到 44 米。上两圈逐站降低高度、缩小半径，中圈同站双拍。")+" 底圈相对起飞点高 7.5 米，俯角 20°。";
+ document.querySelectorAll("#simSlots button").forEach(el=>el.setAttribute("aria-pressed",String(Number(el.dataset.t)===t)))
+}
+for(const t of [36,43.9,44,54,65]){
+ const b=document.createElement("button");b.textContent=t+" m";b.dataset.t=t;b.onclick=()=>showT(t);$("simSlots").append(b)
+}
+$("markT").oninput=e=>showT(marks[Number(e.target.value)]);
+for(const b of document.querySelectorAll("[data-sim]"))b.onclick=()=>{showT(43.9);$("sim").showModal()};
+for(const b of document.querySelectorAll("[data-close]"))b.onclick=()=>b.closest("dialog").close();
+for(const d of document.querySelectorAll("dialog"))d.addEventListener("click",e=>{if(e.target===d){
+ let q=d.getBoundingClientRect();if(e.clientX<q.x||e.clientY<q.y||e.clientX>q.right||e.clientY>q.bottom)d.close()
+}});
+$("print").onclick=()=>window.print()
+</script>
+</body></html>

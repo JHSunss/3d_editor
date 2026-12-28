@@ -1,0 +1,16 @@
+* text=auto eol=lf
+# Preserve the exact byte streams recorded in the original freeze, including mixed EOLs.
+src/** -text whitespace=cr-at-eol
+app/** -text whitespace=cr-at-eol
+tools/** -text whitespace=cr-at-eol
+tests/** -text whitespace=cr-at-eol
+rules/** -text whitespace=cr-at-eol
+evolution/** -text whitespace=cr-at-eol
+# These five archived files already end with blank lines. Their full original bytes
+# (including those lines) are checked against the R8 manifest by check_freeze.py.
+src/engine.py whitespace=cr-at-eol,-blank-at-eof
+src/exterior.py whitespace=cr-at-eol,-blank-at-eof
+src/quality.py whitespace=cr-at-eol,-blank-at-eof
+src/trajectory.py whitespace=cr-at-eol,-blank-at-eof
+tools/look.py whitespace=cr-at-eol,-blank-at-eof
+*.pdf binary

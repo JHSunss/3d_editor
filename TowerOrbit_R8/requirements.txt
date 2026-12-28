@@ -1,0 +1,6 @@
+# Numerical pipeline, tested on 64-bit CPython 3.11. No dependencies are needed for index.html.
+numpy==1.24.3
+scipy==1.11.1
+pandas==2.0.3
+numba==0.57.1
+Pillow==9.4.0

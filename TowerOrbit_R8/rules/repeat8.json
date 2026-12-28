@@ -1,0 +1,52 @@
+{
+  "sites": [
+    "B8-A3-01",
+    "B8-A3-04",
+    "B8-A3-08",
+    "B8-A3-11",
+    "B8-A3-15",
+    "B8-A3-20",
+    "B8-A4-01",
+    "B8-A4-04",
+    "B8-A4-08",
+    "B8-A4-11",
+    "B8-A4-15",
+    "B8-A4-20",
+    "B8-T3-01",
+    "B8-T3-04",
+    "B8-T3-08",
+    "B8-T3-11",
+    "B8-T3-15",
+    "B8-T3-20",
+    "B8-T4-01",
+    "B8-T4-04",
+    "B8-T4-08",
+    "B8-T4-11",
+    "B8-T4-15",
+    "B8-T4-20",
+    "B8-M1-01",
+    "B8-M1-04",
+    "B8-M1-08",
+    "B8-M1-11",
+    "B8-M1-15",
+    "B8-M1-20"
+  ],
+  "plans": [
+    "MixU",
+    "R7U",
+    "B8U",
+    "B8K",
+    "Q8U",
+    "Q8K",
+    "F8U",
+    "F8K"
+  ],
+  "probes": [
+    2048,
+    512
+  ],
+  "shift": 8729453,
+  "n": 4096,
+  "source": "e8b9cbd57caaf6f57da61654ea60456ce0ff1cbf4a2d2259b267420e8c4f3e51",
+  "notes": "Six indices from each family. If roles coincide, replay unique names once. Fixed shell candidates. No use in candidate selection."
+}

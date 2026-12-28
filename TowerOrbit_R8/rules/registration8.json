@@ -1,0 +1,16 @@
+{
+  "iteration": "R8",
+  "time": "2026-12-27 14:56:09 UTC",
+  "purpose": "Use R7 failures as design evidence. Seek a repeatable strategy that keeps seven-zone and equipment shape, improves transfer to hard upper-frame geometries, reduces consumption and protects the ground. Every exposure is at rest. No new reference inputs to the planner.",
+  "inputs": {
+    "U": "T relative to takeoff only",
+    "K": "T plus approximate steel H and equipment-array midpoint h; cannot see azimuth, count or hardware",
+    "origin": "manual marking; total through last exposure, no takeoff, return or landing"
+  },
+  "baseline": "A* 100 per model. Compare to MixU, R7U, R7K. All nominal deltas are percentages of A* unless explicitly re-based. Preserve reported R7 successes and failures.",
+  "quality": "R7 frozen 5280 A2, 7 zones, graph, order, 8 shaft bands, equipment self-exposed 24 candidates per side. Retain all shade undersides and full occlusion, including small details. Raw24, measurement fits at 10/20/50 mm with and without fin matches, sampling checks and energy stress separate.",
+  "training": "Past layouts available for learning. BlockR 12-case replay is development, never evidence of new-site independence. 5406 R7 results already known. Do not select R8 on replays of 5406. Generate independent new synthetic validation, fresh blinded synthetic benchmark and a separate stress cohort with larger support frames inspired by the observed deficit. New original-model replays vary nuisance factors and area seeds for each site after lock.",
+  "scope": "Original full circles or regular sloped sweeps. Whole-ring angle cells. Repeating pitch cycles only. No selection by site, hardware, azimuth or rejected pose. A schedule is disqualified if illegal in its intended domain.",
+  "decision": "Use multiple objectives. Try a nominal upper (larger mean of the two q models) <=85 and a quality-first <= MixU mean cap. Report the same quality on paired conditions, gained/lost overall, worst family and all-pose success. Prefer retaining both archive support and high-quality 20 mm radio geometry to claiming a strict universal saving. Freeze exact ordering criteria before validation. Separate normal and support-stress outcomes.",
+  "interpretation": "Blind average improvement does not compensate for local losses. A route may be described as retaining all passes only for samples with 0 losses. New original-model replays remain same-geometry diagnostics. No claims of real flying, 3DGS or guaranteed error."
+}

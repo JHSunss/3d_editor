@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<meta name="description" content="离线通信塔参数化建模、装配验证、虚拟相机与全塔七分区航线评价。">
+<title>塔站仿真实验室 · TowerOrbit R8 · 飞行与停拍</title><style>__STYLE__</style></head>
+<body><header><div class="mast">
+ <div class="brand"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 32 18 3l9 29M7 32h22M11 25l11-9h-8l11 9M9 32l16-7H11l16 7M18 3v8M11 10h14"/><path d="M25 7C42 12 30 17 18 17S-6 12 11 7" stroke="#16998d"/></g><circle fill="#10a28e" cx="28.5" cy="15.4" r="2.25"/></svg>塔站仿真实验室<small>R8</small></div>
+ <nav id="nav" aria-label="页面"><button data-tab="experiment" aria-current="page">实验结果</button><button data-tab="work">三维工作台</button><button data-tab="library">模型库</button><button data-tab="qa">指标与验证</button></nav>
+ <div class="head-actions"><button id="openFile" class="ghost">导入参数</button><input type="file" id="file" hidden accept="application/json,.json"><button id="save" class="solid">导出 <span>↗</span></button></div>
+</div></header>
+<main id="work" class="workspace" hidden>
+<aside id="left" class="side">
+ <div class="pad left-head"><div class="row"><h2>站点几何</h2><button id="restore" class="text-btn">还原样板</button></div><label for="preset">加载样板</label><select id="preset"></select><div id="originNote" class="note"></div></div>
+ <div class="pad">
+  <div class="row"><h3>塔身</h3><span class="unit">长度单位 · 米</span></div>
+  <label for="type">结构类型</label><select id="type"></select>
+  <div class="duo"><label>钢塔主体高度<input id="H" type="number" min="20" max="64" step=".01"></label><label>接闪杆高出钢顶<input id="tip" type="number" min="1.3" max="4" step=".01"></label></div>
+  <div class="duo"><label><span id="baseLabel">塔脚边长</span><input id="base" type="number" step=".01"></label><label><span id="neckLabel">塔头边长</span><input id="neck" type="number" step=".01"></label></div>
+  <div class="duo"><label>节间数量<input id="bays" type="number" min="3" max="34"></label><label>整体旋转 °<input id="az" type="number" step="1"></label></div>
+  <div id="jointChoice"><label for="nodeKit">角钢塔节点构造</label><select id="nodeKit"></select></div>
+ </div>
+ <div class="pad">
+  <h3>挂装与站区</h3>
+  <label for="levels">主天线各层中心挂高 <span>从低到高</span></label><input id="levels" type="text" autocomplete="off" spellcheck="false">
+  <div class="help">用逗号分开，最多四层。此处定义仿真真值，不向规划器提供层清单。</div>
+  <div class="duo"><label>每层方向数<input id="sector" type="number" min="2" max="4"></label><label>每方向主板数<select id="density"><option value="1">1 块</option><option value="2">2 块</option></select></label></div>
+  <div class="duo"><label>主板长度<input id="panel" type="number" step=".01"></label><label>箱体首选支承<select id="mount"><option value="post">抱杆</option><option value="leg">塔腿</option></select></label></div>
+  <div class="duo"><label>机柜数量<input id="cabs" type="number" min="1" max="6"></label><label>雨棚数量<input id="canopy" type="number" min="0" max="6"></label></div>
+  <div class="duo"><label>检修平台<select id="platform"><option value="0">无</option><option value="1">1 个</option><option value="2">2 个</option></select></label><label>竖向馈线<input id="feed" type="number" min="1" max="5"></label></div>
+  <label for="frame8">上层支架</label><select id="frame8"><option value="plain">常规横担</option><option value="wide">顶层延长横担</option><option value="reserve">延长并加预留抱杆</option><option value="double">最高两层加预留杆</option></select>
+  <label class="check"><input id="detail" type="checkbox">加装散热片及附属件</label>
+  <div id="housingPanel" hidden>
+   <label for="housing">箱体散热构造</label><select id="housing"></select>
+   <label class="check"><input id="sparse" type="checkbox">随机留空部分附挂位置</label>
+   <div class="help" id="housingNote"></div>
+  </div>
+  <label class="check"><input id="dish" type="checkbox">配置微波天线</label>
+  <details><summary>其余结构参数</summary>
+   <div class="duo"><label>基础露高<input id="pad" type="number" step=".01"></label><label>收分终点 / 塔高<input id="straight" type="number" step=".01"></label></div>
+   <label class="check"><input type="checkbox" id="refined">节间增加次腹杆</label>
+   <label class="check"><input type="checkbox" id="faceTop">顶层采用塔面横架</label>
+   <label for="seed">几何随机种子</label><input id="seed" type="number" min="1" max="2147483646">
+  </details>
+ </div>
+ <div class="pad apply"><p id="formNote" class="note" aria-live="polite"></p><button id="assemble" class="solid wide">生成模型并校验</button><button id="variation" class="wide light">同类随机变体</button></div>
+</aside>
+<section class="middle">
+ <div class="stage">
+  <div class="stage-title"><div><div class="micro" id="subtitle"></div><h1 id="sceneName"></h1></div><button id="auditBadge" class="badge">校验中</button></div>
+  <div class="toolrow"><div class="chips dark" role="group" id="views" aria-label="观察视图"></div>
+   <div class="stage-btns"><button id="spins" title="自动旋转" aria-label="自动旋转">⟳</button><button id="resetView" title="复位视角">复位</button><button id="expand" title="扩大视窗" aria-label="扩大视窗">⛶</button></div>
+  </div>
+  <div id="sight"><canvas id="ground" aria-hidden="true"></canvas><canvas id="geometry" aria-label="三维塔站模型"></canvas><canvas id="overlay" tabindex="0" aria-label="拖动旋转，滚轮缩放，点选构件，可在详情聚焦"></canvas>
+   <div class="cam" id="cornerCam"><div class="cam-top"><b id="camTitle">虚拟取景</b><button id="largeCam" aria-label="放大取景" title="放大取景">⤢</button></div><canvas id="pov" aria-label="当前航线相机的几何取景"></canvas><div id="camCaption"></div></div>
+   <div id="hover"></div><div id="viewHint">拖动旋转　·　滚轮缩放　·　点选构件</div>
+  </div>
+  <div class="viewFoot">
+   <div class="row"><div class="chips dark" id="modes" role="group" aria-label="显示模式"></div>
+    <div class="inline"><label class="check"><input id="drawRoute" checked type="checkbox">航线</label><label class="check"><input id="showCam" checked type="checkbox">取景</label></div></div>
+   <div id="legend"></div>
+  </div>
+ </div>
+ <div class="station">
+  <div class="row"><h3>虚拟机位</h3><span id="frameInfo" class="unit"></span></div>
+  <div class="cam-row"><div id="ringButtons" role="group" aria-label="航圈" class="chips"></div><div id="shotButtons" class="chips" role="group" aria-label="俯仰"></div></div>
+  <div id="film7" aria-label="当前圈拍摄点"></div>
+  <div class="player"><button id="prev" aria-label="上一个机位">‹</button><input id="station" type="range" value="1" min="1" max="20" aria-label="机位编号"><button id="next" aria-label="下一个机位">›</button><output id="indexInfo" for="station"></output></div>
+ </div>
+</section>
+<aside id="right" class="side">
+ <div class="pad">
+  <div class="row"><h2>航线试验</h2><button class="text-btn" id="poseBtn">标心与误差</button></div>
+  <details id="legacy"><summary>R6 基准与四圈编辑</summary><div class="chips" id="policies" role="group" aria-label="规划信息"></div></details>
+  <label for="recipe" class="tight">方案与试验对照</label><select id="recipe"></select>
+  <div class="row mod7"><button class="text-btn" id="editSweep">编辑分圈参数 ↗</button><button class="text-btn" id="showProgram">曝光顺序 ↗</button></div>
+  <p id="policyNote" class="note"></p>
+  <div id="priorPanel" class="duo"><label>已知塔高 H<input id="pH" type="number" step=".5" min="10" max="70"></label><label>大概挂高 h<input id="ph" type="number" step="1" min="2" max="65"></label></div>
+  <label id="guardBox" class="check" hidden><input type="checkbox" id="guard">挂高不确定时，保守调整中间圈</label>
+  <div class="duo"><label>各圈停点<select id="count"></select></label><label>每区采样点<select id="budget"><option>192</option><option selected>512</option><option>768</option><option>1024</option><option>2048</option></select></label></div>
+  <label for="criterion" class="tight">重建目标</label><select id="criterion"><option value="macro">外形面积 · 合并窄槽</option><option value="raw">真实表面积 · 保留槽壁</option><option value="unit">R5 构件等权</option></select>
+  <details id="samplingControl"><summary>采样设置与试验编号</summary>
+   <label>每台设备的六个边界<select id="boxMethod"><option value="raw24">初始检查 · 每侧 24 点</option><option value="shell24">只取外露面 · 每侧 24 点</option><option value="shell96">只取外露面 · 每侧 96 点</option></select></label>
+   <label>外部探针数<select id="probes"><option>512</option><option>2048</option></select></label>
+   <label>表面采样种子<input id="drawSeed" type="number" min="1" max="4294967295"></label>
+   <div class="help">外部探针决定待评表面。改变探针数或种子后会重新计算分母，不能与原数据直接混用。</div>
+  </details>
+  <p id="replayNote" class="note" hidden></p>
+  <div id="markInfo"></div>
+  <div id="turnRows"></div>
+  <div id="custom"></div>
+  <div id="flightCounts"></div>
+  <div id="flightPattern"></div>
+  <div class="row energy"><span>仿真耗电 <small>A* = 100%</small></span><b id="cost"></b></div>
+  <div id="comparePower"></div>
+  <div id="warning"></div>
+  <button id="run" class="solid wide">运行遮挡与七区评价</button>
+  <div class="progress"><i id="progressFill"></i></div><div id="runState" class="note" role="status"></div>
+ </div>
+ <div class="pad results">
+   <div class="row"><h3>全塔与塔下</h3><b id="statusBadge"></b></div>
+   <div id="rates"></div>
+   <div id="slices"></div>
+   <div id="authView"></div>
+   <div id="boxAudit"></div>
+   <div class="note" id="explain"></div>
+   <button id="compareBtn" class="light wide">同场对照 MixU 和当前航线</button>
+   <button id="compareScore" class="ghost wide">同航线比较三种评分</button>
+   <div id="inplace"></div>
+ </div>
+</aside>
+</main>
+<main class="page" id="library" hidden>
+ <section class="heading"><div class="cap">样板库 / GEOMETRY</div><h1>从规则装配的 12 座塔开始</h1><p>五种结构家族。所有模型均为可编辑的合成几何。颜色只区分语义类别，未使用真实材质或光照。</p></section>
+ <div class="library-grid" id="cards"></div>
+</main>
+<main class="page" id="experiment">
+ <div id="opening"></div>
+ <div id="research"></div>
+</main>
+<main class="page" id="qa" hidden>
+ <section class="heading"><div class="cap">METHOD / 08</div><h1>评价的是哪些表面？</h1><p>三维模型始终保留完整遮挡。以下数值基于几何投影、相机交会与理想点对应，不能代替实际重建验收。</p></section>
+ <div id="auditPage"></div>
+</main>
+<dialog id="modal"><div class="dialog-top"><h2 id="dialogTitle"></h2><button id="close" aria-label="关闭">×</button></div><div id="dialogBody"></div></dialog>
+<div id="message" role="status" hidden></div>
+<script id="payload" type="application/json">__PAYLOAD__</script>
+<script id="kernel">__KERNEL__</script>
+<script id="worker" type="text/plain">__WORKER__</script>
+<script>__VIEW__</script><script>__EDITOR__</script><script>__CLOUD8__</script><script>__RESEARCH__</script><script>__EXTRA__</script><script>__MAIN__</script>
+</body></html>

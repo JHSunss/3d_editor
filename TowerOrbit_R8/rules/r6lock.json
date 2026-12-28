@@ -1,0 +1,166 @@
+{
+  "locked": "2026-12-27T11:12:25.678975+00:00",
+  "protocol": "61d3e96fafde4e3cc0db40ac951a7604e82ce79d97046c8c24c9e62e34de1204",
+  "validation": "41459a7c78e7c12d422bfebe52f1bed5aa85a7bac7c57147c44485972a0f26da",
+  "training": "63db80bc205ecc02e8a5163bc408ed3153af86de6ff84a829ea91d4f33a3ae21",
+  "finalset": "e48a6fe7d337dc974a90deb7b8ce87f797d1ecdeb67c443ea41d70b463858cc1",
+  "policy": "d931f5593762298d586fa1df54993237f978ab218c03abdc0ac19372fd511565",
+  "observation": "U receives T. K receives the same T plus one approximate H and one approximate h.",
+  "selected": [
+    {
+      "public": "R6U",
+      "source": "FU063",
+      "metric": 71.66666666666667,
+      "mean_optimistic": 88.20588617691648,
+      "mean_conservative": 94.26062396139169
+    },
+    {
+      "public": "R6K",
+      "source": "FK038",
+      "metric": 73.75,
+      "mean_optimistic": 88.19101245078221,
+      "mean_conservative": 94.28463766683102
+    }
+  ],
+  "rules": [
+    {
+      "id": "R6U",
+      "mode": "U",
+      "family6": "regular",
+      "n": 22,
+      "top": [
+        14,
+        5,
+        -43
+      ],
+      "upper": [
+        14,
+        7,
+        0,
+        0
+      ],
+      "lower": [
+        14,
+        13,
+        1,
+        0,
+        1,
+        -53,
+        0
+      ],
+      "base": [
+        13,
+        7.5,
+        -32
+      ],
+      "phase": 0,
+      "bridge": null,
+      "knowledge": 1.0
+    },
+    {
+      "id": "R6K",
+      "mode": "K",
+      "family6": "regular",
+      "n": 22,
+      "top": [
+        14,
+        5,
+        -43
+      ],
+      "upper": [
+        14,
+        7,
+        0.28,
+        0
+      ],
+      "lower": [
+        14,
+        13,
+        1,
+        0,
+        1,
+        -53,
+        0
+      ],
+      "base": [
+        13,
+        7.5,
+        -32
+      ],
+      "phase": 0,
+      "bridge": null,
+      "knowledge": 1.0
+    }
+  ],
+  "extras": [
+    {
+      "id": "EcoU",
+      "mode": "U",
+      "family6": "regular",
+      "n": 16,
+      "top": [
+        14,
+        5,
+        -43
+      ],
+      "upper": [
+        14,
+        7,
+        0.28,
+        0
+      ],
+      "lower": [
+        14,
+        13,
+        1,
+        0,
+        1,
+        -53,
+        0
+      ],
+      "base": [
+        13,
+        7.5,
+        -32
+      ],
+      "phase": 0,
+      "bridge": null,
+      "knowledge": 1.0
+    },
+    {
+      "id": "EcoK",
+      "mode": "K",
+      "family6": "regular",
+      "n": 17,
+      "top": [
+        14,
+        5,
+        -43
+      ],
+      "upper": [
+        13,
+        5.5,
+        0,
+        -8
+      ],
+      "lower": [
+        13,
+        16,
+        1.05,
+        -1,
+        0.5,
+        -48,
+        3
+      ],
+      "base": [
+        13,
+        7.5,
+        -32
+      ],
+      "phase": 0.0,
+      "bridge": null,
+      "knowledge": 1.0
+    }
+  ],
+  "extra_note": "Secondary, separate low-energy reference only; chosen by validation rank within a nominal upper cost cap of 82%."
+}
